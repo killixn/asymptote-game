@@ -1,0 +1,124 @@
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="brand/readme/logo-dark.png">
+  <img src="brand/readme/logo-light.png" alt="Asymptote" width="420">
+</picture>
+
+**Type a function. The bullet follows its curve.**
+
+A math puzzle shooter on graph paper: write y = f(x) to bend your shot around rocks and walls and through every target.
+
+[![TypeScript](https://img.shields.io/badge/TypeScript-7-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![Vite](https://img.shields.io/badge/Vite-8-646cff?logo=vite&logoColor=white)](https://vite.dev)
+[![Canvas 2D](https://img.shields.io/badge/Canvas-2D-1d1d1f)](https://developer.mozilla.org/docs/Web/API/Canvas_API)
+[![KaTeX](https://img.shields.io/badge/KaTeX-0.19-008080)](https://katex.org)
+[![Vitest](https://img.shields.io/badge/tested_with-Vitest-6e9f18?logo=vitest&logoColor=white)](#development)
+[![Languages](https://img.shields.io/badge/lang-EN_%7C_FR-d23c3c)](#features)
+[![License: MIT](https://img.shields.io/badge/license-MIT-555)](LICENSE)
+
+<img src="brand/readme/level.png" alt="A level of Asymptote: a fading wave threads between rocks to hit four targets" width="860">
+
+</div>
+
+## How it plays
+
+Your cannon sits on the y-axis. You type a function, press Enter, and the bullet flies along its graph from left to right. Hit every target and avoid the rocks and walls. The fewer shots you use, the more stars you get.
+
+You don't aim with an angle or a power bar. You aim with the shape of the curve: its slope, its peak, its period, where it starts. Each world teaches one family of functions, and every level is built so that it can only be solved with the idea it teaches.
+
+## Features
+
+- **Arcade**: 40 levels in 6 worlds, each ending with a turn-based boss.
+
+  | World | Functions |
+  |---|---|
+  | 1. Straight Lines | `y = ax + b`, slope as Δy / Δx, line through two points |
+  | 2. Curves | parabolas (roots, vertex), `\|x\|`, `sqrt(x)` |
+  | 3. Waves | `sin`, `cos`, amplitude, period, phase shift |
+  | 4. Growth | `2^x`, `ln`, half-life, bell curve |
+  | 5. Powers & Pieces | `x^3`, `1/x` and its asymptote, `min`, `max` |
+  | 6. Combinations | `f + g`, `f × g`, `max(0, f)`, wave packets |
+
+- **Bosses**: they never move while your bullet is in the air. Between shots they move to a position shown in dashed lines, change the arena at each phase, and regrow their weak points unless a single shot hits them all.
+- **Guides and hints**: an interactive guide with sliders for each new idea, and three hints per level that guide your reasoning (which shape, which method, which numbers to read off the grid) before the answer is offered.
+- **Golf**: clear a level with as few characters as possible. Your Arcade formulas count too.
+- **Daily challenge**: a new generated level every day, the same for everyone.
+- **Training**: a free graph to try any function.
+- **Notebook**: a page for every family of functions you've used to hit a target, with your formula.
+- **Level editor**: place targets, rocks and walls, test your level, then export or import it.
+- **Music made of functions**: every voice of the soundtrack is a curve y = f(x). The music keeps playing between screens and speeds up in decisive moments. Your bullet plays notes of the current chord as it flies.
+- **English and French**, chosen on the home screen.
+
+<div align="center">
+<img src="brand/readme/boss.png" alt="The Composer, the boss of world 6" width="49%">
+<img src="brand/readme/guide.png" alt="An interactive guide with sliders" width="49%">
+</div>
+
+## Writing functions
+
+You type `y = ` followed by any expression in `x`. The input shows a live preview of your formula as you type.
+
+| Write | Means |
+|---|---|
+| `+ - * / ^` | usual operators; `2x`, `3sin(x)` and `(x - 1)(x + 2)` multiply implicitly |
+| `sin cos tan cot asin acos atan sinh cosh tanh` | trigonometry, in radians |
+| `exp ln log sqrt cbrt abs` | `log(x)` is base 10, `log(x, b)` is base b; `\|x\|` also works |
+| `floor ceil round sign frac mod(a, b)` | rounding and remainders |
+| `min(a, b, ...) max(a, b, ...)` | pieces of curves |
+| `if(cond, a, b)` | `a` where the condition holds, `b` elsewhere; chain it: `if(x < 4, a, x < 8, b, c)` |
+| `pi e tau` | constants |
+
+Single letters such as `a`, `h` or `k` become sliders in Arcade: `a(x - h)^2 + k` gives three of them, and you can tune the curve before you fire.
+
+```text
+y = 0.5x - 4                      a line: slope 1/2, starts at -4
+y = -0.1(x - 8)^2 + 4             a parabola with its vertex at (8 ; 4)
+y = 4*2^(-x/4)cos(2pi x/8)        a wave that halves every 4 units
+```
+
+## Development
+
+You need Node.js 20.19 or later.
+
+```bash
+npm install
+npm run dev
+```
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | starts the game at http://localhost:5173 |
+| `npm run build` | type-checks and builds a static site into `dist/` |
+| `npm test` | runs the tests: parser, shot simulation, every level's solution, music, translations |
+| `npm run analyze [-- ids]` | the level design checker (see below) |
+| `npm run render-music [-- main\|boss\|boss-final\|calm]` | renders the soundtrack to a WAV file in `audio-preview/` |
+
+The game is a static web app with no backend and no dependencies at runtime besides KaTeX and two fonts. Formulas go through a hand-written parser and compiler, never `eval`. Progress is saved in `localStorage`.
+
+### Level design checks
+
+`npm run analyze` (and a test that runs with `npm test`) plays every level with families of simpler functions: constants, lines, parabolas, V shapes, square roots and waves, depending on what the player already knows. If a simpler family can clear a level, or a boss shot, the check fails. A world 1 level can never be won with a plain number, and a parabola level can never be won with a line. The daily generator follows the same rule: it places extra rocks where a simpler shape would get through, or draws another level.
+
+### Project structure
+
+| Folder | Contents |
+|---|---|
+| `src/math/` | parser, compiler to JS functions, LaTeX output |
+| `src/game/` | levels, bosses, shot simulation, shortcut checker, daily generator, save data |
+| `src/render/` | canvas drawing: grid, curves, targets, bosses, particles |
+| `src/screens/` | menu, level select, play, training, notebook, editor, settings |
+| `src/audio/` | Web Audio synthesis: music as functions, bullet notes, sound effects |
+| `src/i18n/` | French translation of the interface and the levels |
+| `scripts/` | level analysis and music rendering |
+| `tests/` | Vitest suites |
+
+Design notes, in French: [docs/DESIGN.fr.md](docs/DESIGN.fr.md).
+
+## Credits
+
+Inspired by [Graphwar](http://www.graphwar.com), the artillery game where you fire along functions. Fonts: [Inter](https://rsms.me/inter/) and [JetBrains Mono](https://www.jetbrains.com/lp/mono/). Math rendering: [KaTeX](https://katex.org).
+
+## License
+
+[MIT](LICENSE)

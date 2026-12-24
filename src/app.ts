@@ -1,0 +1,72 @@
+// Boucle principale, gestion des écrans, du canvas et des services partagés.
+
+import { AudioEngine } from './audio/engine';
+import { SaveStore } from './game/progress';
+import { defaultLang, setLang } from './i18n';
+
+export interface Screen {
+  enter(): void;
+  exit(): void;
+  update(dt: number): void;
+  render(ctx: CanvasRenderingContext2D): void;
+  resize?(): void;
+}
+
+export class App {
+  readonly ctx: CanvasRenderingContext2D;
+  readonly audio = new AudioEngine();
+  readonly save = new SaveStore();
+  w = 0;
+  h = 0;
+  dpr = 1;
+  /** Temps réel écoulé depuis le lancement (secondes). */
+  time = 0;
+  private screen: Screen | null = null;
+  private last = 0;
+
+  constructor(
+    readonly canvas: HTMLCanvasElement,
+    readonly ui: HTMLElement,
+  ) {
+    this.ctx = canvas.getContext('2d', { alpha: false })!;
+    this.audio.setVolumes(this.save.settings);
+    setLang(this.save.settings.lang ?? defaultLang());
+    window.addEventListener('resize', () => this.resize());
+    const unlock = () => this.audio.unlock();
+    window.addEventListener('pointerdown', unlock);
+    window.addEventListener('keydown', unlock);
+    this.resize();
+    requestAnimationFrame((t) => this.loop(t));
+  }
+
+  go(screen: Screen): void {
+    this.screen?.exit();
+    this.ui.replaceChildren();
+    this.screen = screen;
+    screen.enter();
+    screen.resize?.();
+  }
+
+  private resize(): void {
+    this.dpr = Math.min(2, window.devicePixelRatio || 1);
+    this.w = window.innerWidth;
+    this.h = window.innerHeight;
+    this.canvas.width = Math.round(this.w * this.dpr);
+    this.canvas.height = Math.round(this.h * this.dpr);
+    this.canvas.style.width = `${this.w}px`;
+    this.canvas.style.height = `${this.h}px`;
+    this.screen?.resize?.();
+  }
+
+  private loop(t: number): void {
+    const dt = this.last ? Math.min(0.05, (t - this.last) / 1000) : 0;
+    this.last = t;
+    this.time += dt;
+    if (this.screen) {
+      this.screen.update(dt);
+      this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+      this.screen.render(this.ctx);
+    }
+    requestAnimationFrame((tt) => this.loop(tt));
+  }
+}
