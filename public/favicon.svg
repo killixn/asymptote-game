@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#f4f3ef"/>
+  <g stroke="#d8d6cf" stroke-width="1.2"><path d="M25 10V50M14 13H54" /><path d="M36 10V50M14 24H54" /><path d="M47 10V50M14 35H54" /></g>
+  <path d="M14 15H54" stroke="#8a8880" stroke-width="2.4" stroke-dasharray="4 3"/>
+  <path d="M14 9V50H56" fill="none" stroke="#1d1d1f" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M14.00 50.00 L14.82 47.19 L15.65 44.61 L16.48 42.21 L17.30 40.01 L18.12 37.97 L18.95 36.09 L19.77 34.35 L20.60 32.75 L21.43 31.27 L22.25 29.91 L23.08 28.65 L23.90 27.48 L24.73 26.41 L25.55 25.42 L26.38 24.50 L27.20 23.66 L28.02 22.88 L28.85 22.16 L29.67 21.49 L30.50 20.88 L31.32 20.31 L32.15 19.79 L32.97 19.31 L33.80 18.86 L34.62 18.45 L35.45 18.07 L36.28 17.72 L37.10 17.40 L37.92 17.10 L38.75 16.82 L39.58 16.57 L40.40 16.33 L41.22 16.12 L42.05 15.92 L42.88 15.73 L43.70 15.56 L44.53 15.40 L45.35 15.26 L46.17 15.12 L47.00 15.00" fill="none" stroke="#2563d9" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="47" cy="15" r="6.4" fill="none" stroke="#d23c3c" stroke-width="3.2"/>
+  <circle cx="14" cy="50" r="4.6" fill="#2563d9"/>
+</svg>
