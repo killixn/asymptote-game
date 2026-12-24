@@ -9,6 +9,8 @@
 
 A math puzzle shooter on graph paper: write y = f(x) to bend your shot around rocks and walls and through every target.
 
+[![Play in your browser](https://img.shields.io/badge/%E2%96%B6_Play-asymptote--game.pages.dev-d23c3c?style=for-the-badge)](https://asymptote-game.pages.dev)
+
 [![TypeScript](https://img.shields.io/badge/TypeScript-7-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![Vite](https://img.shields.io/badge/Vite-8-646cff?logo=vite&logoColor=white)](https://vite.dev)
 [![Canvas 2D](https://img.shields.io/badge/Canvas-2D-1d1d1f)](https://developer.mozilla.org/docs/Web/API/Canvas_API)
@@ -17,11 +19,13 @@ A math puzzle shooter on graph paper: write y = f(x) to bend your shot around ro
 [![Languages](https://img.shields.io/badge/lang-EN_%7C_FR-d23c3c)](#features)
 [![License: MIT](https://img.shields.io/badge/license-MIT-555)](LICENSE)
 
-<img src="brand/readme/level.png" alt="A level of Asymptote: a fading wave threads between rocks to hit four targets" width="860">
+<a href="https://asymptote-game.pages.dev"><img src="brand/readme/level.png" alt="A level of Asymptote: a fading wave threads between rocks to hit four targets" width="860"></a>
 
 </div>
 
 ## How it plays
+
+Play it in your browser at **[asymptote-game.pages.dev](https://asymptote-game.pages.dev)**, nothing to install.
 
 Your cannon sits on the y-axis. You type a function, press Enter, and the bullet flies along its graph from left to right. Hit every target and avoid the rocks and walls. The fewer shots you use, the more stars you get.
 
