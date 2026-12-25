@@ -9,7 +9,7 @@ import { h } from '../ui/dom';
 import { EditorScreen } from './editor';
 import { LevelSelectScreen, playDaily } from './levelselect';
 import { AchievementsScreen } from './achievements';
-import { dailyId, dailyLevel } from '../game/daily';
+import { dailyId, dailyLevel, formatWait, msToNextDaily } from '../game/daily';
 import { SandboxScreen } from './sandbox';
 import { SettingsScreen } from './settings';
 import { getLang, setLang, t, type Lang } from '../i18n';
@@ -29,6 +29,8 @@ export class MenuScreen implements Screen {
   private localBeat = 0;
   private shownSection = -1;
   private formulaEl!: HTMLDivElement;
+  private dailyEl!: HTMLElement;
+  private dailyText = '';
 
   constructor(private app: App) {}
 
@@ -39,7 +41,9 @@ export class MenuScreen implements Screen {
       this.app.go(s);
     };
     const stars = this.app.save.totalStars();
-    const daily = this.app.save.stars(dailyId(new Date()));
+    this.dailyEl = h('span', { class: 'btn-sub' });
+    this.dailyText = '';
+    this.refreshDaily();
     // the daily challenge takes a moment to build: do it while the menu is idle
     const warm = () => dailyLevel(new Date());
     if ('requestIdleCallback' in window) requestIdleCallback(warm, { timeout: 3000 });
@@ -70,8 +74,8 @@ export class MenuScreen implements Screen {
               h(
                 'button',
                 { class: 'btn', title: t('A new generated level every day'), onclick: () => (this.app.audio.sfx('click'), playDaily(this.app)) },
-                t('Daily'),
-                daily ? h('span', { class: 'btn-badge' }, `★ ${daily}`) : null,
+                h('span', null, t('Daily')),
+                this.dailyEl,
               ),
               h('button', { class: 'btn', title: t('Fewest characters wins'), onclick: go(new LevelSelectScreen(this.app, 'golf')) }, t('Golf')),
             ),
@@ -127,6 +131,22 @@ export class MenuScreen implements Screen {
 
   update(dt: number): void {
     this.localBeat += (dt * MENU_TRACK.bpm) / 60;
+    this.refreshDaily();
+  }
+
+  /** Under "Daily": to play, in progress, or done with the time left before the next one. */
+  private refreshDaily(): void {
+    const now = new Date();
+    const run = this.app.save.dailyRun(dailyId(now).slice('daily-'.length));
+    const txt = run?.won
+      ? t('done, next in {time}', { time: formatWait(msToNextDaily(now)) })
+      : run?.shots.length
+        ? t(run.shots.length > 1 ? 'in progress, {n} shots' : 'in progress, {n} shot', { n: run.shots.length })
+        : t('to play today');
+    if (txt === this.dailyText) return;
+    this.dailyText = txt;
+    this.dailyEl.textContent = txt;
+    this.dailyEl.classList.toggle('done', !!run?.won);
   }
 
   private showFormula(index: number): void {

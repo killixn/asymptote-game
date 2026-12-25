@@ -2431,3 +2431,18 @@ kbd {
 .keys-btn {
   font: 600 15px var(--sans);
 }
+
+/* menu: the state of today's challenge, under its name */
+.menu-row .btn:has(.btn-sub) {
+  flex-direction: column;
+  gap: 1px;
+}
+
+.btn-sub {
+  font: 500 11px var(--mono);
+  color: var(--muted);
+}
+
+.btn-sub.done {
+  color: #8a6d00;
+}
