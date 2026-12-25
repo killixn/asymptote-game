@@ -9,6 +9,8 @@
 export const FR: Record<string, string> = {
   // Accueil et menus
   'Close is not a hit.': "Frôler n'est pas toucher.",
+  'by killixn, 2026': 'par killixn, 2026',
+  'Report a bug': 'Signaler un bug',
   Arcade: 'Arcade',
   'A new generated level every day': 'Un nouveau niveau chaque jour',
   Daily: 'Défi quotidien',

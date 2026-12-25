@@ -1766,6 +1766,53 @@ kbd {
   color: #fff;
 }
 
+/* credits, bottom right of the home screen */
+.menu-footer {
+  position: absolute;
+  right: 20px;
+  bottom: 14px;
+  display: flex;
+  align-items: center;
+  font: 11px var(--mono);
+  color: #8a877f;
+}
+
+.menu-footer > * {
+  padding: 0 10px;
+}
+
+.menu-footer > * + * {
+  border-left: 1px solid var(--line-strong);
+}
+
+.menu-footer > :last-child {
+  padding-right: 0;
+}
+
+.menu-footer a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.menu-footer a:hover {
+  color: var(--text);
+  text-decoration: underline;
+}
+
+/* narrow screens: the music formulas take the bottom, credits go top left */
+@media (max-width: 1360px) {
+  .menu-footer {
+    top: 24px;
+    bottom: auto;
+    left: 20px;
+    right: auto;
+  }
+
+  .menu-footer > :first-child {
+    padding-left: 0;
+  }
+}
+
 /* summary of a world, on the card after its boss */
 .world-recap {
   width: 100%;

@@ -1,6 +1,9 @@
 // Réglages globaux du jeu. Le joueur est toujours en (0, 0).
 
 export const GAME_TITLE = 'Asymptote';
+export const AUTHOR_URL = 'https://github.com/killixn';
+export const REPO_URL = 'https://github.com/killixn/asymptote-game';
+export const VERSION = __APP_VERSION__;
 
 /** Zone de jeu visible, en unités du repère (ratio 16:9). */
 export const WORLD = { xMin: -1.5, xMax: 22.5, yMin: -6.75, yMax: 6.75 } as const;

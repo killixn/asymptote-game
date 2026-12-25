@@ -3,7 +3,7 @@
 
 import type { App, Screen } from '../app';
 import { compileTrack, MENU_TRACK, SECTION_SPAN, trackPosition, type CompiledTrack, type VoiceKind } from '../audio/music';
-import { GAME_TITLE } from '../config';
+import { AUTHOR_URL, GAME_TITLE, REPO_URL, VERSION } from '../config';
 import { drawBackground } from '../render/draw';
 import { h } from '../ui/dom';
 import { EditorScreen } from './editor';
@@ -87,7 +87,21 @@ export class MenuScreen implements Screen {
         ),
         this.formulaEl,
         this.langSwitch(),
+        this.footer(),
       ),
+    );
+  }
+
+  /** Credits, source code and bug reports, bottom right of the home screen. */
+  private footer(): HTMLElement {
+    const link = (href: string, text: string) => h('a', { href, target: '_blank', rel: 'noopener' }, text);
+    return h(
+      'footer',
+      { class: 'menu-footer' },
+      link(AUTHOR_URL, t('by killixn, 2026')),
+      link(REPO_URL, 'GitHub'),
+      link(`${REPO_URL}/issues/new`, t('Report a bug')),
+      h('span', {}, `v${VERSION}`),
     );
   }
 
