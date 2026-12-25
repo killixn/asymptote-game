@@ -36,6 +36,16 @@ body {
   inset: 0;
 }
 
+/* the map handles fingers itself (pinch, drag, double tap) */
+#game {
+  touch-action: none;
+}
+
+/* no double-tap zoom of the page on buttons */
+button {
+  touch-action: manipulation;
+}
+
 #ui {
   position: fixed;
   inset: 0;
