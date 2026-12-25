@@ -11,7 +11,7 @@ import { h, starsHtml } from '../ui/dom';
 import { EditorScreen } from './editor';
 import { MenuScreen } from './menu';
 import { PlayScreen } from './play';
-import { DailyScreen } from './daily';
+import { DailyScreen, DailyWelcomeScreen } from './daily';
 import { localizeLevel, t, worldText } from '../i18n';
 
 export function playOfficial(app: App, index: number, golf = false): void {
@@ -43,6 +43,24 @@ export function playDaily(app: App): void {
   const page = (): DailyScreen => new DailyScreen(app, lv, () => app.go(new PlayScreen(app, lv, { daily: 'practice', onExit: () => app.go(page()) })));
   if (app.save.dailyRun(date)?.won) app.go(page());
   else app.go(new PlayScreen(app, lv, { daily: 'official', onExit: () => app.go(new MenuScreen(app)) }));
+}
+
+/**
+ * A shared result's link (#daily). Someone who has never played lands on a
+ * short welcome first: the challenge counts from the first shot, so a newcomer
+ * can learn on the first level before spending their one try.
+ */
+export function openDailyLink(app: App): void {
+  const today = dailyLevel(new Date()).id.slice('daily-'.length);
+  const s = app.save;
+  const fresh = s.totalStars() === 0 && s.dailyWins().length === 0 && !s.dailyRun(today)?.shots.length;
+  if (!fresh) return playDaily(app);
+  const welcome = (): DailyWelcomeScreen =>
+    new DailyWelcomeScreen(app, {
+      learn: () => app.go(new PlayScreen(app, LEVELS[0], { onExit: () => app.go(welcome()), exitLabel: t('Daily challenge') })),
+      play: () => playDaily(app),
+    });
+  app.go(welcome());
 }
 
 export function playCustom(app: App, lv: Level): void {

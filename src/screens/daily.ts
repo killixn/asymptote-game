@@ -3,7 +3,7 @@
 
 import type { App, Screen } from '../app';
 import { CALM_TRACK } from '../audio/music';
-import { formatWait, msToNextDaily } from '../game/daily';
+import { dailyId, formatWait, msToNextDaily } from '../game/daily';
 import { dailyNumber, dailyShareText } from '../game/share';
 import type { Level } from '../game/types';
 import { drawBackground } from '../render/draw';
@@ -80,6 +80,61 @@ export class DailyScreen implements Screen {
   update(): void {
     this.tick();
   }
+
+  render(ctx: CanvasRenderingContext2D): void {
+    drawBackground(ctx, this.app.w, this.app.h, this.app.dpr, this.app.time);
+  }
+}
+
+/**
+ * The first screen of someone who opens a shared daily result without having
+ * ever played: the challenge counts from the first shot, so they may learn on
+ * the first level first (a minute), or go straight for it.
+ */
+export class DailyWelcomeScreen implements Screen {
+  constructor(
+    private app: App,
+    private go: { learn: () => void; play: () => void },
+  ) {}
+
+  enter(): void {
+    this.app.audio.playTrack(CALM_TRACK);
+    // back from the first level, cleared: the challenge comes first
+    const ready = this.app.save.totalStars() > 0;
+    const learn = h('button', { class: `btn ${ready ? '' : 'primary'}`, onclick: () => this.go.learn() }, ready ? t('Play the first level again') : t('Learn first'));
+    const play = h('button', { class: `btn ${ready ? 'primary' : ''}`, onclick: () => this.go.play() }, t('Play the challenge'));
+    this.app.ui.append(
+      h(
+        'div',
+        { class: 'screen levels daily-page' },
+        h(
+          'header',
+          { class: 'page-head' },
+          h('button', { class: 'icon-btn', title: t('Menu'), onclick: () => this.app.go(new MenuScreen(this.app)) }, '←'),
+          h('h1', null, t('Daily challenge')),
+          h('div', { class: 'spacer' }),
+          h('div', { class: 'chip' }, `#${dailyNumber(dailyId(new Date()).slice('daily-'.length))}`),
+        ),
+        h(
+          'div',
+          { class: 'levels-scroll' },
+          h(
+            'section',
+            { class: 'daily-card' },
+            h('div', { class: 'result-kicker' }, t('Welcome to Asymptote')),
+            h('h2', null, t('Type a function, the bullet follows its curve.')),
+            h('p', { class: 'daily-lead' }, ready ? t('You know how to aim now. The challenge is the same for everyone today.') : t('The daily challenge counts from the first shot, and there is one try a day.')),
+            ready ? null : h('p', { class: 'muted' }, t('New here? The first level takes a minute and shows you how to aim.')),
+            h('div', { class: 'daily-actions' }, ready ? play : learn, ready ? learn : play),
+          ),
+        ),
+      ),
+    );
+  }
+
+  exit(): void {}
+
+  update(): void {}
 
   render(ctx: CanvasRenderingContext2D): void {
     drawBackground(ctx, this.app.w, this.app.h, this.app.dpr, this.app.time);

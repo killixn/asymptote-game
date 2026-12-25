@@ -11,7 +11,7 @@ import { decodeLevel, LEVEL_HASH, solutionClears } from './game/levelcode';
 import { unlockEarned } from './game/achievements';
 import { installAchievementPopup } from './ui/achievement-popup';
 import { t } from './i18n';
-import { playCustom, playDaily } from './screens/levelselect';
+import { openDailyLink, playCustom } from './screens/levelselect';
 import { MenuScreen } from './screens/menu';
 
 const canvas = document.getElementById('game') as HTMLCanvasElement;
@@ -26,7 +26,7 @@ const link = location.hash.slice(1);
 if (link) {
   history.replaceState(null, '', location.pathname + location.search);
   // the daily level takes a moment to build: let the menu show first
-  if (link === 'daily') setTimeout(() => playDaily(app), 50);
+  if (link === 'daily') setTimeout(() => openDailyLink(app), 50);
   else if (link.startsWith(LEVEL_HASH)) {
     try {
       const level = decodeLevel(link.slice(LEVEL_HASH.length));

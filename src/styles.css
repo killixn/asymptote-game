@@ -3210,3 +3210,36 @@ kbd {
 .dial-line[data-kind='miss'] .dial-kind {
   color: var(--danger);
 }
+
+/* welcome card of a shared daily link */
+.daily-card > p {
+  margin: 0;
+  line-height: 1.45;
+}
+
+.daily-card .daily-lead {
+  font-size: 16px;
+}
+
+.daily-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.daily-actions .btn {
+  flex: 1 1 150px;
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .daily-card {
+    padding: 18px 18px;
+    margin-top: 10px;
+  }
+
+  .daily-card h2 {
+    font-size: 22px;
+  }
+}

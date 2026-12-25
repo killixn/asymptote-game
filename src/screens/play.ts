@@ -67,6 +67,8 @@ export interface PlayOptions {
    * counts, no restart), or practice once it is won (nothing is saved or shared).
    */
   daily?: 'official' | 'practice';
+  /** Name of the button that leaves the level from its end card (Levels by default). */
+  exitLabel?: string;
 }
 
 /** What the player saw before clearing a level: nothing, hints, or the solution. */
@@ -974,7 +976,7 @@ export class PlayScreen implements Screen {
       h(
         'button',
         { class: 'btn ghost', onclick: () => this.opts.onExit() },
-        this.opts.isTest ? tr('Back to editor') : this.opts.daily === 'practice' ? tr('Daily challenge') : this.level.id.startsWith('daily-') ? tr('Menu') : tr('Levels'),
+        this.opts.exitLabel ?? (this.opts.isTest ? tr('Back to editor') : this.opts.daily === 'practice' ? tr('Daily challenge') : this.level.id.startsWith('daily-') ? tr('Menu') : tr('Levels')),
       ),
     );
     this.showOverlay(
