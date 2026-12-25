@@ -5,7 +5,7 @@
   <img src="brand/readme/logo-light.png" alt="Asymptote" width="420">
 </picture>
 
-**Type a function. The bullet follows its curve.**
+**Close is not a hit.**
 
 A math puzzle shooter on graph paper: write y = f(x) to bend your shot around rocks and walls and through every target.
 
@@ -116,8 +116,6 @@ The game is a static web app with no backend and no dependencies at runtime besi
 | `src/i18n/` | French translation of the interface and the levels |
 | `scripts/` | level analysis and music rendering |
 | `tests/` | Vitest suites |
-
-Design notes, in French: [docs/DESIGN.fr.md](docs/DESIGN.fr.md).
 
 ## Credits
 

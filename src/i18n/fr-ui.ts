@@ -8,7 +8,7 @@
 
 export const FR: Record<string, string> = {
   // Accueil et menus
-  'Aim with an equation.': 'Vise avec une équation.',
+  'Close is not a hit.': "Frôler n'est pas toucher.",
   Arcade: 'Arcade',
   'A new generated level every day': 'Un nouveau niveau chaque jour',
   Daily: 'Défi quotidien',

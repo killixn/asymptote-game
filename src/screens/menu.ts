@@ -54,7 +54,7 @@ export class MenuScreen implements Screen {
           'div',
           { class: 'menu-center' },
           h('h1', { class: 'title' }, GAME_TITLE.toUpperCase()),
-          h('p', { class: 'tagline' }, t('Aim with an equation.')),
+          h('p', { class: 'tagline' }, t('Close is not a hit.')),
           h(
             'div',
             { class: 'menu-buttons' },
