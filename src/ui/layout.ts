@@ -55,9 +55,11 @@ export function layoutPlay(root: HTMLElement, w: number, h: number, keypad: Keyp
   if (mode === 'wide') return { mode, map: { x: 0, y: TOP_H, w: w - sideWidth(w), h: h - TOP_H - BOTTOM_H } };
   const top = root.querySelector('.hud-top')?.getBoundingClientRect().bottom ?? 0;
   const con = root.querySelector('.console')?.getBoundingClientRect();
-  if (mode === 'portrait') return { mode, map: { x: 0, y: top, w, h: Math.max(80, (con?.top ?? h) - BAR_H - top) } };
-  // the column on the right (the console is hidden while the panel is open)
-  const col = side?.getBoundingClientRect().left || w;
+  // the level screen has no panel bar on phones: its briefing is a card over the map
+  const card = root.classList.contains('play-level');
+  if (mode === 'portrait') return { mode, map: { x: 0, y: top, w, h: Math.max(80, (con?.top ?? h) - (card ? 0 : BAR_H) - top) } };
+  // the column on the right (elsewhere, the console is hidden while the panel is open)
+  const col = (card ? con?.left : side?.getBoundingClientRect().left) || w;
   return { mode, map: { x: 0, y: top, w: Math.max(80, col), h: h - top } };
 }
 

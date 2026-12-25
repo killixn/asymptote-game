@@ -2110,10 +2110,11 @@ kbd {
   color: var(--muted);
 }
 
-/* on a phone: across the top, over the header rather than over the end of the level */
+/* on a phone: across the bottom, over the keypad rather than over the end of the level */
 @media (max-width: 600px) {
   .ach-popups {
-    top: calc(8px + env(safe-area-inset-top));
+    top: auto;
+    bottom: calc(10px + env(safe-area-inset-bottom));
     left: 10px;
     right: 10px;
   }
@@ -2121,7 +2122,7 @@ kbd {
   .ach-popup {
     width: auto;
     padding: 8px 12px;
-    transform: translateY(-16px);
+    transform: translateY(16px);
   }
 }
 
@@ -3377,4 +3378,62 @@ kbd {
 
 .dc-dot {
   fill: var(--danger);
+}
+
+/* ───────── Levels on a phone ─────────
+   No panel bar: the briefing is a card over the map, shown when the level
+   starts and with the "i" button, and it leaves as soon as the player types,
+   fires or touches the map. No aim readout either: the map says it all. The
+   parameters (a, b...) sit just above the formula. */
+
+.brief-btn {
+  display: none;
+}
+
+.play-level.compact .brief-btn {
+  display: inline-flex;
+  font: italic 600 18px 'KaTeX_Main', serif;
+}
+
+.play-level.compact > .side-col:not(.open) {
+  display: none;
+}
+
+.play-level.compact > .side-col.open {
+  /* out of the grid: placed in a grid row, it would sit in that row */
+  grid-row: auto;
+  grid-column: auto;
+  position: absolute;
+  z-index: 6;
+  top: 56px;
+  bottom: auto;
+  left: 0;
+  right: 0;
+  max-height: 60%;
+  padding: 0 10px 10px;
+  overflow-y: auto;
+}
+
+.play-level.landscape > .side-col.open {
+  top: 48px;
+  right: var(--col);
+  max-height: calc(100% - 56px);
+}
+
+.play.play-level.landscape:has(> .side-col.open) > .console {
+  display: flex;
+}
+
+.play-level.compact .briefing,
+.play-level.compact .guide-box {
+  box-shadow: 0 8px 24px rgba(29, 29, 31, 0.14);
+}
+
+.play-level.compact .dial-line {
+  display: none;
+}
+
+.play-level.compact > .console > .params-box {
+  margin: 0;
+  padding: 8px 12px;
 }

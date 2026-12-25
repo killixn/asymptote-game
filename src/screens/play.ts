@@ -3,7 +3,7 @@
 
 import type { App, Screen } from '../app';
 import { BASE_BPM, BOSS_FINAL_TRACK, BOSS_TRACK, trackForWorld } from '../audio/music';
-import { BULLET_SPEED, MAX_GHOSTS, TARGET_RADIUS } from '../config';
+import { BULLET_SPEED, MAX_GHOSTS, TARGET_RADIUS, WORLD } from '../config';
 import { levelLabel, WORLDS } from '../game/levels';
 import { golfChars, golfPar, starsFor, type TraceMode } from '../game/progress';
 import { FAMILIES, familiesOf } from '../game/notebook';
@@ -15,7 +15,7 @@ import { shortcutsButton, type Shortcut, type ShortcutGroup } from '../ui/shortc
 import { difficultyName, formatWait, msToNextDaily } from '../game/daily';
 import { achName, runAchievements, unlockEarned, type Achievement } from '../game/achievements';
 import { afterShot, bossCentre, bossStart, bossWillMove, stageGeometry, totalTargets, type BossState, type BossStep } from '../game/boss';
-import { Camera } from '../render/camera';
+import { Camera, type Bounds } from '../render/camera';
 import {
   BULLSEYE,
   COLORS,
@@ -37,7 +37,7 @@ import { aimInfo, AimDial, type DialReading } from '../ui/dial';
 import { FormulaInput } from '../ui/formula-input';
 import { renderLatex } from '../ui/tex';
 import { Keypad } from '../ui/keypad';
-import { isCompact, layoutPlay, panelChevron, setPanelOpen } from '../ui/layout';
+import { isCompact, layoutMode, layoutPlay, panelChevron, setPanelOpen } from '../ui/layout';
 import { parseFormula } from '../math/formula';
 import { Params } from '../ui/params';
 import { ViewControl } from '../render/viewport';
@@ -292,7 +292,7 @@ export class PlayScreen implements Screen {
 
     this.root = h(
       'div',
-      { class: 'screen play' },
+      { class: 'screen play play-level' },
       h(
         'header',
         { class: 'hud-top' },
@@ -312,6 +312,8 @@ export class PlayScreen implements Screen {
         this.tracesBtn,
         this.shotsEl,
         shortcutsButton(() => this.shortcuts()),
+        // phones: the briefing is a card over the map, opened here
+        h('button', { class: 'icon-btn brief-btn', title: tr('Briefing'), onclick: () => this.root.querySelector('.side-col')?.classList.toggle('open') }, 'i'),
         this.opts.daily === 'official' ? null : h('button', { class: 'icon-btn', title: tr('Restart (Alt+R)'), onclick: () => this.restart() }, '↺'),
       ),
       this.toastEl,
@@ -348,12 +350,20 @@ export class PlayScreen implements Screen {
         ),
         (this.keypad = new Keypad(
           () => (this.state === 'aim' ? this.input : null),
-          () => this.app.audio.sfx('key'),
+          () => {
+            this.app.audio.sfx('key');
+            this.foldBrief();
+          },
         )).el,
       ),
       this.overlay,
     );
     this.app.ui.append(this.root);
+    // the briefing card leaves as soon as the player starts typing
+    this.input.input.addEventListener('input', () => this.foldBrief());
+    // the parameters, under the map on phones, change the room left for it
+    this.consoleWatch = new ResizeObserver(() => this.resize());
+    this.consoleWatch.observe(this.root.querySelector('.console')!);
     this.briefBody.append(h('p', { class: 'intro' }, this.level.intro || tr('Hit every target.')));
     if (this.level.noHelp) this.briefBody.append(h('p', { class: 'muted no-help' }, tr('No hints and no solution: every day, it is up to you.')));
     if (this.opts.daily === 'official') this.briefBody.append(h('p', { class: 'muted no-help' }, tr('One try a day: every shot counts, even if you leave and come back.')));
@@ -373,6 +383,7 @@ export class PlayScreen implements Screen {
   }
 
   exit(): void {
+    this.consoleWatch?.disconnect();
     window.removeEventListener('keydown', this.onKey);
     this.lesson?.close();
     this.app.canvas.removeEventListener('pointermove', this.onMove);
@@ -387,12 +398,45 @@ export class PlayScreen implements Screen {
   }
 
   resize(): void {
+    if (!this.root) return;
+    const compact = layoutMode(this.app.w, this.app.h) !== 'wide';
+    // on phones the parameters sit just above the formula (the panel is a card
+    // that comes and goes), and the traces button in the card's title bar
+    const params = this.params.el;
+    const aim = this.root.querySelector('.console .aim');
+    const side = this.root.querySelector('.side-col');
+    if (compact && aim && params.nextSibling !== aim) aim.before(params);
+    else if (!compact && side && side.firstChild !== params) side.prepend(params);
     const { mode, map } = layoutPlay(this.root, this.app.w, this.app.h, this.keypad, [this.input]);
-    // on phones the traces button sits in the panel's title bar, the top bar is too narrow
     const spot = mode === 'wide' ? this.shotsEl : this.root.querySelector('.briefing .panel-chevron');
     if (spot && this.tracesBtn.nextSibling !== spot) spot.parentElement?.insertBefore(this.tracesBtn, spot);
-    this.cam.fit(map, mode === 'wide' ? 14 : 8);
+    const key = `${map.x},${map.y},${map.w},${map.h}`;
+    if (key === this.mapKey) return;
+    this.mapKey = key;
+    this.cam.fit(map, mode === 'wide' ? 14 : 8, mode === 'wide' ? WORLD : this.levelBounds());
     this.view.fitted();
+  }
+
+  private mapKey = '';
+  private consoleWatch: ResizeObserver | null = null;
+
+  /**
+   * Phones: a narrow map shows the level from the cannon to its last object
+   * rather than the whole world, which makes everything larger. A boss moves
+   * around: it keeps the whole world.
+   */
+  private levelBounds(): Bounds {
+    if (this.level.boss) return WORLD;
+    let right = 0;
+    for (const t of this.geo.targets) right = Math.max(right, t.x + (t.r ?? TARGET_RADIUS));
+    for (const a of this.geo.asteroids) right = Math.max(right, a.x + a.r);
+    for (const w of this.geo.walls) right = Math.max(right, w.x + w.w / 2);
+    return { ...WORLD, xMax: Math.min(WORLD.xMax, Math.max(12, right + 1.5)) };
+  }
+
+  /** Phones: the briefing card goes away once the player is busy. */
+  private foldBrief(): void {
+    if (isCompact(this.root)) setPanelOpen(this.root, false);
   }
 
   /** Phones: the panel's title bar opens or folds it (not when its traces button is used). */
@@ -843,7 +887,11 @@ export class PlayScreen implements Screen {
     this.refreshDial();
     this.input.setDisabled(false);
     this.input.focus();
-    this.input.input.select();
+    // on a computer the last formula is selected, to be replaced or edited; on a
+    // phone a selection brings up handles over the field: the caret goes to the end
+    const field = this.input.input;
+    if (isCompact(this.root)) field.setSelectionRange(field.value.length, field.value.length);
+    else field.select();
   }
 
   update(dt: number): void {

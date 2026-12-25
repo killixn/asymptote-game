@@ -104,7 +104,8 @@ function paintGrid(g: CanvasRenderingContext2D, cam: Camera, labels: boolean): v
   line(cam.sx(0), v.y, cam.sx(0), v.y + v.h);
 
   if (labels) {
-    const fs = Math.max(9, Math.min(11, cam.scale * 0.2));
+    // never under 10.5px: on a phone the map is small, and the numbers must stay readable
+    const fs = Math.max(10.5, Math.min(11.5, cam.scale * 0.2));
     g.font = `${fs}px ${MONO}`;
     g.fillStyle = '#8a877f';
     g.textAlign = 'center';
@@ -234,7 +235,7 @@ export function drawTarget(
   // coordinates, as on a worksheet
   if (label) {
     ctx.fillStyle = '#8a877f';
-    ctx.font = `${Math.max(9, Math.min(11, r * 0.5))}px ${MONO}`;
+    ctx.font = `${Math.max(10.5, Math.min(11.5, r * 0.5))}px ${MONO}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
     ctx.fillText(point(t.x, t.y), cx, cy + r * 1.45);

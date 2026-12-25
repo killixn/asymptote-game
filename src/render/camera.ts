@@ -9,6 +9,14 @@ export interface Rect {
   h: number;
 }
 
+/** A part of the world, in its units. */
+export interface Bounds {
+  xMin: number;
+  xMax: number;
+  yMin: number;
+  yMax: number;
+}
+
 export class Camera {
   scale = 1;
   ox = 0;
@@ -16,10 +24,13 @@ export class Camera {
   /** Rectangle écran occupé par la zone de jeu. */
   view: Rect = { x: 0, y: 0, w: 1, h: 1 };
 
-  /** Ajuste le repère WORLD dans le rectangle donné, en gardant les proportions. */
-  fit(area: Rect, pad = 12): void {
-    const ww = WORLD.xMax - WORLD.xMin;
-    const wh = WORLD.yMax - WORLD.yMin;
+  /**
+   * Ajuste le repère WORLD (ou la partie `part`) dans le rectangle donné, en
+   * gardant les proportions.
+   */
+  fit(area: Rect, pad = 12, part: Bounds = WORLD): void {
+    const ww = part.xMax - part.xMin;
+    const wh = part.yMax - part.yMin;
     const aw = Math.max(1, area.w - 2 * pad);
     const ah = Math.max(1, area.h - 2 * pad);
     this.scale = Math.min(aw / ww, ah / wh);
@@ -28,8 +39,8 @@ export class Camera {
     const x = area.x + (area.w - w) / 2;
     const y = area.y + (area.h - h) / 2;
     this.view = { x, y, w, h };
-    this.ox = x - WORLD.xMin * this.scale;
-    this.oy = y + WORLD.yMax * this.scale;
+    this.ox = x - part.xMin * this.scale;
+    this.oy = y + part.yMax * this.scale;
   }
 
   sx(x: number): number {

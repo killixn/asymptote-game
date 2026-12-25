@@ -1,5 +1,5 @@
 // Popup shown when an achievement is unlocked: a card that slides in at the
-// top right (at the very top on a phone) with a short jingle, then leaves on its own. It lives outside the
+// top right (at the bottom on a phone) with a short jingle, then leaves on its own. It lives outside the
 // screens' UI root, so it stays when the screen changes.
 
 import type { App } from '../app';
