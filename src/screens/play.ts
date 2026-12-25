@@ -10,6 +10,7 @@ import { FAMILIES, familiesOf } from '../game/notebook';
 import { endMessage, pointAt, simulateShot, type ShotEvent, type ShotResult } from '../game/simulate';
 import type { Level, LevelGeometry } from '../game/types';
 import { dailyShareText } from '../game/share';
+import { shortcutsButton, type Shortcut, type ShortcutGroup } from '../ui/shortcuts';
 import { formatWait, msToNextDaily } from '../game/daily';
 import { achName, runAchievements, unlockEarned, type Achievement } from '../game/achievements';
 import { afterShot, bossCentre, bossStart, bossWillMove, stageGeometry, totalTargets, type BossState, type BossStep } from '../game/boss';
@@ -268,9 +269,9 @@ export class PlayScreen implements Screen {
       onChange: (r) => this.onAimChange(r && r.ok ? r.formula.fn : null),
     });
     this.shotsEl = h('div', { class: 'chip shots', title: tr('Stars you get if this shot clears the level') });
-    this.tracesBtn = h('button', { class: 'chip chip-btn-traces', title: tr('Which ghost traces to show'), onclick: () => this.cycleTraces() });
+    this.tracesBtn = h('button', { class: 'chip chip-btn-traces', title: tr('Which ghost traces to show (Alt+T)'), onclick: () => this.cycleTraces() });
     this.targetsEl = h('div', { class: 'chip', title: tr('Targets destroyed') });
-    this.hintBtn = h('button', { class: 'btn small hint-btn', onclick: () => this.showHint() }, tr('Hint'));
+    this.hintBtn = h('button', { class: 'btn small hint-btn', title: 'Alt+H', onclick: () => this.showHint() }, tr('Hint'));
     this.briefBody = h('div', { class: 'briefing-body' });
     this.guideEl = h('section', { class: 'guide-box hidden' });
     this.toastEl = h('div', { class: 'toast' });
@@ -297,7 +298,8 @@ export class PlayScreen implements Screen {
         this.targetsEl,
         this.tracesBtn,
         this.shotsEl,
-        this.opts.daily === 'official' ? null : h('button', { class: 'icon-btn', title: tr('Restart'), onclick: () => this.restart() }, '↺'),
+        shortcutsButton(() => this.shortcuts()),
+        this.opts.daily === 'official' ? null : h('button', { class: 'icon-btn', title: tr('Restart (Alt+R)'), onclick: () => this.restart() }, '↺'),
       ),
       this.toastEl,
       h(
@@ -431,30 +433,40 @@ export class PlayScreen implements Screen {
     this.guideEl.replaceChildren(
       h('div', { class: 'briefing-title' }, tr('Guides')),
       ...own.map(link),
-      // no lesson in a challenge: only the shortcuts stay
-      ...(this.level.noHelp ? [] : [h('details', { class: 'more-guides' }, h('summary', null, own.length ? tr('More guides') : tr('All guides')), ...others.map(link))]),
-      h(
-        'details',
-        { class: 'more-guides keys-help' },
-        h('summary', null, tr('Shortcuts')),
-        h(
-          'ul',
-          null,
-          ...[
-            ['Alt+R', tr('restart (keeps your formulas)')],
-            ['Alt+T', tr('which traces to show')],
-            ['Alt+H', tr('next hint')],
-            ['Alt+G', tr('open the guide')],
-            [tr('Up / Down'), tr('previous formulas')],
-            [tr('Wheel'), tr('zoom, then drag to move')],
-            ['Alt+0', tr('or double-click: whole map')],
-          ]
-            .filter(([k]) => !this.level.noHelp || (k !== 'Alt+H' && k !== 'Alt+G'))
-            .map(([k, d]) => h('li', null, h('kbd', null, k), ' ', d)),
-        ),
-      ),
+      h('details', { class: 'more-guides' }, h('summary', null, own.length ? tr('More guides') : tr('All guides')), ...others.map(link)),
     );
-    this.guideEl.classList.remove('hidden');
+    // no lesson in a challenge: the box is not shown at all
+    this.guideEl.classList.toggle('hidden', !!this.level.noHelp);
+  }
+
+  shortcuts(): ShortcutGroup[] {
+    const help = !this.level.noHelp;
+    return [
+      {
+        title: tr('Shooting'),
+        keys: [
+          [tr('Enter'), tr('fire; during a shot, speed it up')],
+          [tr('Up / Down'), tr('previous formulas')],
+          ...(this.opts.daily === 'official' ? [] : ([['Alt+R', tr('restart (keeps your formulas)')]] as Shortcut[])),
+          ['Alt+T', tr('which traces to show')],
+          ...(help
+            ? ([
+                ['Alt+H', tr('next hint')],
+                ['Alt+G', tr('open the guide')],
+              ] as Shortcut[])
+            : []),
+        ],
+      },
+      {
+        title: tr('Map'),
+        keys: [
+          [tr('Wheel'), tr('zoom, then drag to move')],
+          ['Alt+= / Alt+-', tr('zoom in / out')],
+          ['Alt+0', tr('or double-click: whole map')],
+          ['Esc', this.opts.isTest ? tr('back to the editor') : tr('leave the level')],
+        ],
+      },
+    ];
   }
 
   /** Opens the level's guides the player has not seen yet, one after the other. */

@@ -2,6 +2,7 @@
 // pendant la frappe, on peut tirer pour voir et entendre la fonction.
 // Même disposition qu'un niveau : barre en haut, colonne à droite, console en bas.
 
+import { shortcutsButton, type ShortcutGroup } from '../ui/shortcuts';
 import type { App, Screen } from '../app';
 import { CALM_TRACK } from '../audio/music';
 import { BULLET_SPEED, WORLD } from '../config';
@@ -114,6 +115,7 @@ export class SandboxScreen implements Screen {
         h('div', { class: 'lvl' }, h('div', { class: 'lvl-label' }, t('Free practice')), h('div', { class: 'lvl-name' }, t('Training'))),
         h('div', { class: 'spacer' }),
         this.countEl,
+        shortcutsButton(() => this.shortcuts()),
         h('button', { class: 'icon-btn', title: t('Clear the graph'), onclick: () => this.clear() }, '↺'),
       ),
       h(
@@ -290,22 +292,21 @@ export class SandboxScreen implements Screen {
     this.guideEl.replaceChildren(
       h('div', { class: 'briefing-title' }, t('Guides')),
       ...LESSONS.map(link),
-      h(
-        'details',
-        { class: 'more-guides keys-help' },
-        h('summary', null, t('Shortcuts')),
-        h(
-          'ul',
-          null,
-          ...[
-            [t('Enter'), t('fire the selected curve')],
-            [t('Wheel'), t('zoom, then drag to move')],
-            ['Alt+0', t('or double-click: whole map')],
-            ['Esc', t('back to the menu')],
-          ].map(([k, d]) => h('li', null, h('kbd', null, k), ' ', d)),
-        ),
-      ),
     );
+  }
+
+  shortcuts(): ShortcutGroup[] {
+    return [
+      { title: t('Curves'), keys: [[t('Enter'), t('fire the selected curve')]] },
+      {
+        title: t('Map'),
+        keys: [
+          [t('Wheel'), t('zoom, then drag to move')],
+          ['Alt+0', t('or double-click: whole map')],
+          ['Esc', t('back to the menu')],
+        ],
+      },
+    ];
   }
 
   private openLesson(l: Lesson): void {

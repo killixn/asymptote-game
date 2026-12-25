@@ -3,6 +3,7 @@
 import { AudioEngine } from './audio/engine';
 import { SaveStore } from './game/progress';
 import { defaultLang, setLang } from './i18n';
+import { closeShortcuts, shortcutsOpen, toggleShortcuts, type ShortcutGroup } from './ui/shortcuts';
 
 export interface Screen {
   enter(): void;
@@ -10,6 +11,8 @@ export interface Screen {
   update(dt: number): void;
   render(ctx: CanvasRenderingContext2D): void;
   resize?(): void;
+  /** The keyboard shortcuts of the screen, listed by the "?" key. */
+  shortcuts?(): ShortcutGroup[];
 }
 
 export class App {
@@ -35,11 +38,32 @@ export class App {
     const unlock = () => this.audio.unlock();
     window.addEventListener('pointerdown', unlock);
     window.addEventListener('keydown', unlock);
+    // "?" lists the shortcuts of the screen; Esc closes the list before anything else
+    window.addEventListener(
+      'keydown',
+      (e) => {
+        const el = e.target;
+        const typing = el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement;
+        if (e.key === 'Escape' && shortcutsOpen()) {
+          e.stopImmediatePropagation();
+          e.preventDefault();
+          closeShortcuts();
+        } else if (e.key === '?' && !typing && !e.ctrlKey && !e.metaKey) {
+          const groups = this.screen?.shortcuts?.() ?? [];
+          if (!groups.length && !shortcutsOpen()) return;
+          e.stopImmediatePropagation();
+          e.preventDefault();
+          toggleShortcuts(groups);
+        }
+      },
+      { capture: true },
+    );
     this.resize();
     requestAnimationFrame((t) => this.loop(t));
   }
 
   go(screen: Screen): void {
+    closeShortcuts();
     this.screen?.exit();
     this.ui.replaceChildren();
     this.screen = screen;

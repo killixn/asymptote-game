@@ -17,6 +17,7 @@ import { Camera } from '../render/camera';
 import { drawBackground, drawFunction, drawGrid, drawLevel, drawShip, MONO } from '../render/draw';
 import { h } from '../ui/dom';
 import { TOOL_ICONS } from '../ui/tool-icons';
+import { shortcutsButton, type Shortcut, type ShortcutGroup } from '../ui/shortcuts';
 import { MenuScreen } from './menu';
 import { PlayScreen, sideWidth, TOP_H } from './play';
 import { localizeLevel, t } from '../i18n';
@@ -149,6 +150,7 @@ export class EditorScreen implements Screen {
         h('button', { class: 'icon-btn', title: t('Menu'), onclick: () => this.leave() }, '←'),
         h('div', { class: 'lvl' }, h('div', { class: 'lvl-label' }, t('Level editor')), this.nameEl),
         h('div', { class: 'spacer' }),
+        shortcutsButton(() => this.shortcuts()),
         this.countEl,
         this.savedEl,
         this.undoBtn,
@@ -498,6 +500,32 @@ export class EditorScreen implements Screen {
     }
   }
 
+  shortcuts(): ShortcutGroup[] {
+    return [
+      { title: t('Tools'), keys: TOOLS.map((tool): Shortcut => [tool.key, t(tool.label)]) },
+      {
+        title: t('Selected object'),
+        keys: [
+          [t('Arrows'), t('move it by 0.25')],
+          [`${t('Shift')}+${t('Arrows')}`, t('move it by 1')],
+          [`Alt+${t('Arrows')}`, t('move it by 0.05')],
+          ['Ctrl+D', t('duplicate it')],
+          [`${t('Delete')} / ${t('Backspace')}`, t('delete it')],
+          ['Esc', t('deselect it')],
+        ],
+      },
+      {
+        title: t('Level'),
+        keys: [
+          ['Ctrl+Z', t('undo')],
+          ['Ctrl+Y / Ctrl+Shift+Z', t('redo')],
+          ['Ctrl+S', t('save')],
+          [t('Alt while placing'), t('free placement, off the grid')],
+        ],
+      },
+    ];
+  }
+
   // ───────────── Panels ─────────────
 
   private renderAll(): void {
@@ -542,7 +570,7 @@ export class EditorScreen implements Screen {
       wall: t('Drag to draw a wall.'),
       erase: t('Click an object to erase it.'),
     };
-    this.status.textContent = `${hints[this.tool]}   ·   ${t('Alt: free placement')}`;
+    this.status.textContent = hints[this.tool];
     const d = this.draft;
     this.nameEl.textContent = d.name || t('My level');
     this.countEl.textContent = t('{n} target(s)', { n: d.targets.length });
