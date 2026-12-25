@@ -403,6 +403,7 @@ export const FR: Record<string, string> = {
   "The phone's keyboard, for letters": 'Le clavier du téléphone, pour les lettres',
   'More functions': 'Plus de fonctions',
   Digits: 'Chiffres',
+  'Level, solution and files': 'Niveau, solution et fichiers',
 
   // Raccourcis clavier
   'Keyboard shortcuts': 'Raccourcis clavier',

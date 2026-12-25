@@ -2570,8 +2570,8 @@ kbd {
   padding: 7px 12px;
 }
 
-.play.compact .side-col:not(.open) .briefing > :not(.briefing-head),
-.play.compact .side-col:not(.open) > .guide-box {
+.play.compact:not(.editor) .side-col:not(.open) .briefing > :not(.briefing-head),
+.play.compact:not(.editor) .side-col:not(.open) > .guide-box {
   display: none;
 }
 
@@ -2739,7 +2739,8 @@ kbd {
 
 /* the "?" list of shortcuts means nothing without a keyboard */
 @media (hover: none) and (pointer: coarse) {
-  .keys-btn {
+  .keys-btn,
+  .ed-tip {
     display: none;
   }
 }
@@ -2840,4 +2841,281 @@ kbd {
     grid-column: 2;
     grid-row: 6;
   }
+}
+
+/* ───────── Phones: the other screens ───────── */
+
+/* home screen, upright: the credits go under the buttons, clear of EN / FR */
+@media (max-width: 600px) {
+  .menu-footer {
+    position: static;
+    margin-top: 22px;
+    justify-content: center;
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+
+  .menu-center {
+    margin-top: 12vh;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0 16px;
+  }
+
+  .menu-buttons {
+    width: 100%;
+  }
+}
+
+/* home screen, sideways: everything closer together, no music formulas */
+@media (max-height: 500px) {
+  .menu-center {
+    margin-top: 10px;
+  }
+
+  .title {
+    font-size: 36px;
+  }
+
+  .tagline {
+    margin: 0 0 12px;
+    font-size: 15px;
+  }
+
+  .menu-buttons {
+    gap: 8px;
+  }
+
+  .menu-buttons .btn {
+    padding-top: 7px;
+    padding-bottom: 7px;
+  }
+
+  .menu-buttons .btn.big {
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+
+  .music-formulas {
+    display: none;
+  }
+
+  .menu-footer {
+    top: auto;
+    bottom: 10px;
+    left: auto;
+    right: 16px;
+  }
+}
+
+/* pages (levels, Golf, achievements, settings, daily) on a phone */
+@media (max-width: 600px) {
+  .levels {
+    padding: 14px 14px 0;
+  }
+
+  .levels-scroll {
+    padding-right: 4px;
+  }
+
+  .page-head {
+    flex-wrap: wrap;
+    row-gap: 10px;
+    gap: 10px;
+  }
+
+  .page-head h1 {
+    font-size: 20px;
+  }
+
+  .ach-tabs {
+    order: 5;
+    width: 100%;
+    margin-left: 0;
+    display: flex;
+  }
+
+  .ach-tabs button {
+    flex: 1;
+  }
+
+  .opt-row {
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    padding: 12px 14px;
+  }
+
+  .opt-slider {
+    width: 100%;
+  }
+
+  .opt-slider input[type='range'] {
+    flex: 1;
+    width: auto;
+  }
+
+  .opt-buttons {
+    flex-wrap: wrap;
+  }
+
+  .world-head {
+    flex-wrap: wrap;
+    gap: 2px 10px;
+  }
+
+  .world-head h2 {
+    font-size: 19px;
+  }
+
+  .world-sub {
+    order: 5;
+    width: 100%;
+    font-size: 12px;
+  }
+
+  .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .tile {
+    gap: 3px;
+    padding: 10px 12px;
+  }
+
+  .tile-num {
+    font-size: 17px;
+  }
+
+  .tile-name {
+    font-size: 14px;
+  }
+
+  .tile-stars {
+    font-size: 15px;
+    min-height: 18px;
+  }
+}
+
+@media (max-height: 500px) {
+  .levels {
+    padding-top: 10px;
+  }
+
+  .page-head {
+    margin-bottom: 8px;
+  }
+}
+
+/* editor on a phone. Upright: top bar, row of tools, map, panel folded into a
+   bar (the selected object stays shown). Sideways: tools on the left, the map,
+   the panel in a column on the right. */
+.ed-side-bar {
+  display: none;
+}
+
+.editor.compact > .editor-toolbar,
+.editor.compact > .editor-status {
+  position: relative;
+  inset: auto;
+}
+
+.editor.compact > .editor-status,
+.editor.compact .hud-top .chip {
+  display: none;
+}
+
+.editor.compact .hud-top .btn.small {
+  flex-shrink: 0;
+  padding-left: 10px;
+  padding-right: 10px;
+}
+
+.editor.compact .tool-btn {
+  width: 56px;
+  height: 46px;
+  gap: 2px;
+}
+
+.editor.compact .tool-key {
+  display: none;
+}
+
+.editor.compact .tool-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.editor.portrait {
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+}
+
+.editor.portrait > .hud-top .lvl {
+  display: none;
+}
+
+.editor.portrait > .hud-top .spacer {
+  display: block;
+}
+
+.editor.portrait > .editor-toolbar {
+  grid-row: 2;
+  flex-direction: row;
+  justify-content: center;
+  padding: 2px 10px 4px;
+  gap: 6px;
+}
+
+.editor.portrait > .side-col {
+  grid-row: 4;
+}
+
+.editor.portrait > .side-col.open {
+  max-height: 60vh;
+}
+
+.editor.portrait .ed-side-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  width: 100%;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--panel);
+  box-shadow: 0 2px 10px rgba(29, 29, 31, 0.08);
+  cursor: pointer;
+}
+
+.editor.portrait .side-col:not(.open) > .ed-card:not(.ed-sel) {
+  display: none;
+}
+
+.editor.landscape {
+  --col: clamp(260px, 36vw, 340px);
+  grid-template-columns: auto minmax(0, 1fr) var(--col);
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.editor.landscape > .hud-top {
+  grid-column: 1 / -1;
+  height: 44px;
+}
+
+.editor.landscape > .editor-toolbar {
+  grid-column: 1;
+  grid-row: 2;
+  padding: 6px 4px 6px 8px;
+  gap: 6px;
+}
+
+.editor.landscape > .side-col {
+  grid-column: 3;
+  grid-row: 2;
+  overflow-y: auto;
+  padding-top: 6px;
+  background: #ecebe6;
+  border-left: 1px solid var(--line);
 }

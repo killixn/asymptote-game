@@ -20,6 +20,7 @@ import { TOOL_ICONS } from '../ui/tool-icons';
 import { shortcutsButton, type Shortcut, type ShortcutGroup } from '../ui/shortcuts';
 import { MenuScreen } from './menu';
 import { PlayScreen, sideWidth, TOP_H } from './play';
+import { layoutMode, panelChevron } from '../ui/layout';
 import { localizeLevel, t } from '../i18n';
 
 type Kind = 'target' | 'asteroid' | 'wall';
@@ -134,7 +135,15 @@ export class EditorScreen implements Screen {
     this.filesCard = h('section', { class: 'briefing ed-card' });
     this.report = h('div', { class: 'verify-report' });
     this.shortcutReport = h('div', { class: 'verify-report' });
-    this.side = h('aside', { class: 'side-col ed-side' }, this.selCard, this.levelCard, this.solutionCard, this.filesCard);
+    // on a phone held upright the panel folds into this bar, under the map
+    const bar = h(
+      'button',
+      { class: 'ed-side-bar', onclick: () => this.side.classList.toggle('open') },
+      h('span', { class: 'briefing-title' }, t('Level, solution and files')),
+      h('span', { class: 'panel-spot' }),
+      panelChevron(),
+    );
+    this.side = h('aside', { class: 'side-col ed-side' }, bar, this.selCard, this.levelCard, this.solutionCard, this.filesCard);
     this.status = h('div', { class: 'editor-status' });
     this.nameEl = h('div', { class: 'lvl-name' });
     this.countEl = h('div', { class: 'chip' });
@@ -186,6 +195,27 @@ export class EditorScreen implements Screen {
   }
 
   private layout(): void {
+    const mode = layoutMode(this.app.w, this.app.h);
+    const root = this.root;
+    if (root) {
+      root.classList.toggle('compact', mode !== 'wide');
+      root.classList.toggle('portrait', mode === 'portrait');
+      root.classList.toggle('landscape', mode === 'landscape');
+    }
+    if (root && mode !== 'wide') {
+      // phones: the CSS places the pieces, the map takes the space left
+      for (const el of [this.side, this.toolbar, this.status]) el.removeAttribute('style');
+      const top = (mode === 'portrait' ? this.toolbar : root.querySelector('.hud-top'))!.getBoundingClientRect().bottom;
+      if (mode === 'portrait') {
+        const bar = this.side.querySelector('.ed-side-bar')!.getBoundingClientRect().height + 8;
+        this.cam.fit({ x: 0, y: top, w: this.app.w, h: Math.max(80, this.app.h - top - bar) }, 8);
+      } else {
+        const x = this.toolbar.getBoundingClientRect().right;
+        const right = this.side.getBoundingClientRect().left;
+        this.cam.fit({ x, y: top, w: Math.max(80, right - x), h: this.app.h - top }, 8);
+      }
+      return;
+    }
     const side = sideWidth(this.app.w);
     if (this.side) {
       Object.assign(this.side.style, { top: `${TOP_H}px`, bottom: `${STATUS_H}px`, width: `${side}px` });
