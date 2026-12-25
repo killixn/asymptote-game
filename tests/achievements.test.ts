@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { ACHIEVEMENTS, achName, achText, CATEGORIES, longestStreak, onUnlock, progressOf, runAchievements, unlockEarned, type RunReport } from '../src/game/achievements';
+import { ACHIEVEMENTS, achName, achText, CATEGORIES, onUnlock, progressOf, runAchievements, unlockEarned, type RunReport } from '../src/game/achievements';
 import { LEVELS } from '../src/game/levels';
 import { SaveStore } from '../src/game/progress';
 import { simulateShot } from '../src/game/simulate';
@@ -92,9 +92,4 @@ describe('achievements', () => {
     expect(r.destroyed.length).toBe(lv.targets.length);
   });
 
-  it('measure daily streaks across months', () => {
-    expect(longestStreak([])).toBe(0);
-    expect(longestStreak(['2026-12-30', '2026-12-31', '2027-01-01', '2027-01-03'])).toBe(3);
-    expect(longestStreak(['2027-03-27', '2027-03-28', '2027-03-29'])).toBe(3);
-  });
 });

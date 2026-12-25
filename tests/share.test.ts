@@ -44,6 +44,13 @@ describe('daily share text', () => {
     expect(text).not.toMatch(/y =|\^|sin|exp/);
   });
 
+  it('shows a run of days from the second one', () => {
+    expect(dailyShareText({ ...base, shots: [all(false)], streak: 1 }).split('\n')[0]).toBe('Asymptote daily #3: 1 shot');
+    expect(dailyShareText({ ...base, shots: [all(false)], streak: 5 }).split('\n')[0]).toBe('Asymptote daily #3: 1 shot · streak 5');
+    setLang('fr');
+    expect(dailyShareText({ ...base, shots: [all(false)], streak: 5 }).split('\n')[0]).toBe('Asymptote, défi #3 : 1 tir · série 5');
+  });
+
   it('keeps long runs short', () => {
     const shots = Array.from({ length: 14 }, (_, i) => (i === 13 ? all(false) : { hits: [] }));
     const lines = dailyShareText({ ...base, shots }).split('\n');

@@ -272,6 +272,11 @@ export class SaveStore {
     this.recordDaily(date, run.shots.length);
   }
 
+  /** The daily challenges won: date -> shots of the official run. */
+  dailyRecord(): Record<string, number> {
+    return { ...(this.data.dailies ?? {}) };
+  }
+
   /** Dates of the daily challenges won, "2026-12-25"... */
   dailyWins(): string[] {
     return Object.keys(this.data.dailies ?? {});

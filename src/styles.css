@@ -3243,3 +3243,115 @@ kbd {
     font-size: 22px;
   }
 }
+
+/* statistics of the daily challenges won: readouts like the dial, a graph like the map */
+.daily-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.daily-reads {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  font: 13px var(--mono);
+}
+
+.daily-read {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.daily-read span {
+  color: var(--muted);
+}
+
+.daily-read b {
+  font-size: 15px;
+}
+
+.daily-chart-title {
+  font: 500 12px var(--mono);
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+.daily-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 4px;
+}
+
+.dc-sheet {
+  fill: #ffffff;
+  stroke: var(--line-strong);
+}
+
+.dc-minor {
+  stroke: #efeee9;
+}
+
+.dc-major {
+  stroke: #dcdad3;
+}
+
+.dc-ink,
+.dc-axis {
+  stroke: var(--text);
+  stroke-width: 1;
+}
+
+.dc-tick,
+.dc-x,
+.dc-n {
+  font: 10.5px var(--mono);
+  fill: #8a877f;
+}
+
+.dc-x {
+  font: italic 12px 'KaTeX_Main', serif;
+  fill: var(--text);
+}
+
+.dc-n {
+  fill: var(--text);
+}
+
+.dc-today {
+  fill: var(--danger);
+  font-weight: 700;
+}
+
+.dc-curve {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.dc-pt,
+.dc-cannon {
+  fill: var(--text);
+}
+
+.dc-target {
+  stroke: var(--danger);
+  stroke-width: 1.8;
+  fill: rgba(210, 60, 60, 0.12);
+}
+
+.dc-notch {
+  stroke: var(--danger);
+  stroke-width: 1.6;
+}
+
+.dc-dot {
+  fill: var(--danger);
+}

@@ -6,6 +6,7 @@
 // A level cleared after showing its solution still opens the next one, but it
 // does not count here: replay it without the solution to earn the achievements.
 
+import { longestStreak } from './daily-stats';
 import { LEVELS, WORLDS } from './levels';
 import { FAMILIES } from './notebook';
 import { golfPar, type SaveStore } from './progress';
@@ -45,18 +46,6 @@ const underPar = (s: SaveStore) =>
     const best = s.golfBest(l.id);
     return best !== undefined && best <= golfPar(l.solution);
   }).length;
-
-/** Longest run of consecutive days won, among the dates "2026-12-25"... */
-export function longestStreak(dates: string[]): number {
-  const days = [...new Set(dates)].map((d) => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)) / 86400000).sort((a, b) => a - b);
-  let best = 0;
-  let run = 0;
-  days.forEach((d, i) => {
-    run = i > 0 && d - days[i - 1] === 1 ? run + 1 : 1;
-    best = Math.max(best, run);
-  });
-  return best;
-}
 
 const worldAchievement = (w: (typeof WORLDS)[number]): Achievement => {
   const ids = arcade.filter((l) => l.world === w.id).map((l) => l.id);

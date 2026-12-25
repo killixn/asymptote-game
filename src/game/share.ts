@@ -31,7 +31,7 @@ export function dailyNumber(iso: string): number {
  * right, then one sentence that says what the game is and dares the reader.
  * No formula is given away.
  */
-export function dailyShareText(o: { date: string; par: number; shots: SharedShot[]; targetXs: number[] }): string {
+export function dailyShareText(o: { date: string; par: number; shots: SharedShot[]; targetXs: number[]; streak?: number }): string {
   const order = o.targetXs.map((x, i) => ({ x, i })).sort((a, b) => a.x - b.x).map((e) => e.i);
   const row = (s: SharedShot) =>
     order
@@ -42,7 +42,10 @@ export function dailyShareText(o: { date: string; par: number; shots: SharedShot
       .join('');
   const n = o.shots.length;
   const rows = n <= MAX_ROWS ? o.shots : o.shots.filter((s) => s.hits.length > 0);
-  const lines = [t(n > 1 ? 'Asymptote daily #{num}: {n} shots' : 'Asymptote daily #{num}: {n} shot', { num: dailyNumber(o.date), n }), '', ...rows.map(row)];
+  let head = t(n > 1 ? 'Asymptote daily #{num}: {n} shots' : 'Asymptote daily #{num}: {n} shot', { num: dailyNumber(o.date), n });
+  // a run of days is worth showing from the second one
+  if ((o.streak ?? 0) >= 2) head += ` · ${t('streak {n}', { n: o.streak! })}`;
+  const lines = [head, '', ...rows.map(row)];
   if (rows.length < n) lines.push(t('(+{n} shots without a hit)', { n: n - rows.length }));
   const dare = n > o.par ? t(o.par > 1 ? 'Can you do it in {n} shots?' : 'Can you do it in one shot?', { n: o.par }) : t('Can you match it?');
   lines.push('', `${t('Type a function, the bullet follows its curve.')} ${dare}`, `${SITE_URL}#daily`);
