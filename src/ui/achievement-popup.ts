@@ -1,5 +1,5 @@
 // Popup shown when an achievement is unlocked: a card that slides in at the
-// top right with a short jingle, then leaves on its own. It lives outside the
+// top right (at the very top on a phone) with a short jingle, then leaves on its own. It lives outside the
 // screens' UI root, so it stays when the screen changes.
 
 import type { App } from '../app';
@@ -38,9 +38,10 @@ export function installAchievementPopup(app: App): void {
   onUnlock((fresh) => {
     for (const a of fresh) {
       queue.push(a);
-      // one at a time; the first waits a little, so it does not cover the win jingle
+      // the first waits a little, so it does not cover the win jingle; then they
+      // cascade, except on a phone, where two cards would hide the end of the level
       const at = Math.max(performance.now() + 900, busyUntil);
-      busyUntil = at + GAP_MS + 1200;
+      busyUntil = at + (window.innerWidth <= 600 ? SHOW_MS + 300 + GAP_MS : GAP_MS + 1200);
       window.setTimeout(showNext, at - performance.now());
     }
   });
