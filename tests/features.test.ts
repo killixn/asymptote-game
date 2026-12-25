@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dailyDifficulty, dailyLevel } from '../src/game/daily';
+import { dailyAnswer, dailyDifficulty, dailyLevel } from '../src/game/daily';
 import { familiesOf } from '../src/game/notebook';
 import { golfChars, SaveStore } from '../src/game/progress';
 import { LEVELS } from '../src/game/levels';
@@ -15,19 +15,22 @@ describe('daily challenge', () => {
     const shapes = new Set<string>();
     for (let d = 0; d < 365; d += 9) {
       const day = new Date(start.getTime() + d * 86400000);
-      const lv = dailyLevel(day);
-      expect(dailyLevel(day)).toEqual(lv);
-      const r = simulateShot(mustCompile(lv.solution![0]), lv);
-      expect(r.destroyed.length, `${lv.id}: y = ${lv.solution![0]}`).toBe(lv.targets.length);
+      const shown = dailyLevel(day);
+      expect(dailyLevel(day)).toEqual(shown);
+      // the game never shows the answer: the level does not carry it
+      expect(shown.solution).toBeUndefined();
+      const lv = { ...shown, solution: [dailyAnswer(day)] };
+      const r = simulateShot(mustCompile(lv.solution[0]), lv);
+      expect(r.destroyed.length, `${lv.id}: y = ${lv.solution[0]}`).toBe(lv.targets.length);
       expect(lv.targets.length).toBeGreaterThanOrEqual(3);
       expect(lv.targets.every((t) => Number.isInteger(t.x)), lv.id).toBe(true);
       expect(lv.difficulty, lv.id).toBe(dailyDifficulty(day));
-      const simpler = lv.difficulty! > 1 ? SIMPLE : simplerThan(lv.solution![0]);
-      expect(levelShortcuts(lv, 1, 1, simpler), `${lv.id}: y = ${lv.solution![0]}`).toEqual([]);
+      const simpler = lv.difficulty! > 1 ? SIMPLE : simplerThan(lv.solution[0]);
+      expect(levelShortcuts(lv, 1, 1, simpler), `${lv.id}: y = ${lv.solution[0]}`).toEqual([]);
       // a challenge, not a lesson: nothing to read but the briefing
       expect(lv.hints).toEqual([]);
       expect(lv.noHelp).toBe(true);
-      shapes.add(lv.solution![0].match(/\|sin|exp.*cos|\^\(x.*sin|sin.*sin|x sin|x cos|2\^.*cos|exp|2\^|\^3|min|max|sin|cos|sqrt|\||\^2/)?.[0] ?? 'line');
+      shapes.add(lv.solution[0].match(/\|sin|exp.*cos|\^\(x.*sin|sin.*sin|x sin|x cos|2\^.*cos|exp|2\^|\^3|min|max|sin|cos|sqrt|\||\^2/)?.[0] ?? 'line');
     }
     expect(shapes.size).toBeGreaterThanOrEqual(12);
   }, 180_000);
@@ -44,9 +47,9 @@ describe('daily challenge', () => {
 
   it('keeps the levels of the days before the weekly challenges', () => {
     expect(dailyDifficulty(new Date(2026, 11, 27))).toBeUndefined();
-    expect(dailyLevel(new Date(2026, 11, 25)).solution).toEqual(['3.1sin(2pi x/8)']);
-    expect(dailyLevel(new Date(2026, 11, 26)).solution).toEqual(['-0.34x + 2.4']);
-    expect(dailyLevel(new Date(2026, 11, 27)).solution).toEqual(['0.2x - 1.8']);
+    expect(dailyAnswer(new Date(2026, 11, 25))).toBe('3.1sin(2pi x/8)');
+    expect(dailyAnswer(new Date(2026, 11, 26))).toBe('-0.34x + 2.4');
+    expect(dailyAnswer(new Date(2026, 11, 27))).toBe('0.2x - 1.8');
   });
 });
 

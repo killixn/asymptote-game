@@ -142,14 +142,18 @@ export function formatWait(ms: number): string {
   return hh ? t('{h} h {m} min', { h: hh, m: mm }) : t('{m} min', { m: mm });
 }
 
-/** Bump when the generator changes, so that a cached day is rebuilt. */
-const DAILY_VERSION = 3;
+/** Bump when the generator or what is cached changes, so that a cached day is rebuilt. */
+const DAILY_VERSION = 4;
 const CACHE_KEY = 'asymptote-daily';
 const built = new Map<string, Level>();
+/** The hidden function of each day built here, kept out of the level and of the cache. */
+const answers = new Map<string, string>();
 
 /**
  * The challenge of the day. Building one takes up to a second or two (simpler
- * shapes are searched for and blocked), so it is kept for the day.
+ * shapes are searched for and blocked), so it is kept for the day. The level
+ * comes without its solution: the game never shows it, and it should not be
+ * one look at the saved data away.
  */
 export function dailyLevel(date: Date): Level {
   // texts are written in the current language when the level is built
@@ -166,7 +170,8 @@ export function dailyLevel(date: Date): Level {
   } catch {
     // a broken cache is rebuilt
   }
-  const level = buildDaily(date);
+  const { solution, ...level } = buildDaily(date);
+  answers.set(dailyId(date), solution![0]);
   built.set(key, level);
   try {
     if (typeof localStorage !== 'undefined') localStorage.setItem(CACHE_KEY, JSON.stringify({ key, level }));
@@ -174,6 +179,13 @@ export function dailyLevel(date: Date): Level {
     // storage full or disabled: the level is rebuilt next time
   }
   return structuredClone(level);
+}
+
+/** The hidden function of a day's challenge (for the tests): one shot of it clears the level. */
+export function dailyAnswer(date: Date): string {
+  const id = dailyId(date);
+  if (!answers.has(id)) answers.set(id, buildDaily(date).solution![0]);
+  return answers.get(id)!;
 }
 
 /** Builds the challenge of the day. Deterministic for a given date. */
