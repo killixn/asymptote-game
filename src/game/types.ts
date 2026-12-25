@@ -43,6 +43,8 @@ export interface Level extends LevelGeometry {
   hints: string[];
   /** Tutoriels liés (ids de lessons.ts) ; montrés automatiquement la première fois. */
   lessons?: string[];
+  /** A challenge, not a lesson: no hints, and the solution is never shown. */
+  noHelp?: boolean;
   /** Solution de référence (un tir par ligne), vérifiée par les tests. */
   solution?: string[];
   /** Niveau de boss : corps dessiné autour des points faibles, musique dédiée. */

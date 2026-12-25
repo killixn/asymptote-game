@@ -287,6 +287,7 @@ export class PlayScreen implements Screen {
     );
     this.app.ui.append(this.root);
     this.briefBody.append(h('p', { class: 'intro' }, this.level.intro || tr('Hit every target.')));
+    if (this.level.noHelp) this.briefBody.append(h('p', { class: 'muted no-help' }, tr('No hints and no solution: every day, it is up to you.')));
     this.nextEl = h('p', { class: 'next-move hidden' });
     this.briefBody.append(this.nextEl);
     this.refreshHud();
@@ -383,7 +384,8 @@ export class PlayScreen implements Screen {
     this.guideEl.replaceChildren(
       h('div', { class: 'briefing-title' }, tr('Guides')),
       ...own.map(link),
-      h('details', { class: 'more-guides' }, h('summary', null, own.length ? tr('More guides') : tr('All guides')), ...others.map(link)),
+      // no lesson in a challenge: only the shortcuts stay
+      ...(this.level.noHelp ? [] : [h('details', { class: 'more-guides' }, h('summary', null, own.length ? tr('More guides') : tr('All guides')), ...others.map(link))]),
       h(
         'details',
         { class: 'more-guides keys-help' },
@@ -399,7 +401,9 @@ export class PlayScreen implements Screen {
             [tr('Up / Down'), tr('previous formulas')],
             [tr('Wheel'), tr('zoom, then drag to move')],
             ['Alt+0', tr('or double-click: whole map')],
-          ].map(([k, d]) => h('li', null, h('kbd', null, k), ' ', d)),
+          ]
+            .filter(([k]) => !this.level.noHelp || (k !== 'Alt+H' && k !== 'Alt+G'))
+            .map(([k, d]) => h('li', null, h('kbd', null, k), ' ', d)),
         ),
       ),
     );
@@ -438,6 +442,7 @@ export class PlayScreen implements Screen {
 
   /** Three hints that guide the reasoning, then the solution. */
   private hintTotal(): number {
+    if (this.level.noHelp) return 0;
     return this.level.hints.length + (this.level.solution?.length ? 1 : 0);
   }
 

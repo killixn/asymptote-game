@@ -309,33 +309,7 @@ export const FR: Record<string, string> = {
 
   // Défi quotidien
   'A new challenge every day. One curve hits every target.': 'Un nouveau défi chaque jour : une seule courbe doit toucher toutes les cibles.',
-  'A straight line from the cannon.': 'Une droite qui part du canon.',
-  'slope = rise / run.': 'coefficient directeur = Δy / Δx.',
-  'The target is 15 to the right and 3 up.': 'Du canon à la cible : Δx = 15 et Δy = 3.',
-  'The answer has the shape of a line.': 'La courbe cherchée est une droite.',
-  'The answer has the shape of a hill.': 'La courbe cherchée est une parabole.',
-  'The answer has the shape of a V.': 'La courbe cherchée est en V.',
-  'The answer has the shape of a wave.': 'La courbe cherchée est une sinusoïde.',
-  'The answer has the shape of a plateau.': 'La courbe cherchée monte puis forme un plateau.',
-  'The answer has the shape of a root.': 'La courbe cherchée est une racine carrée.',
-  'A straight line is enough: y = a*x + b.': 'Une fonction affine suffit : y = a*x + b.',
-  'Measure rise / run between two targets, then walk back to x = 0 for the start.':
-    "Calcule a = Δy / Δx entre deux cibles, puis remonte jusqu'à x = 0 pour trouver b.",
-  'A hill or a bowl: y = a(x - h)^2 + k.': 'Forme canonique : y = a(x - h)^2 + k, de sommet (h ; k).',
-  'Find the top or the bottom (h, k), then a = drop / distance^2 to another target.':
-    'Repère le sommet (h ; k), puis a = Δy / Δx^2 entre le sommet et une autre cible.',
-  'A V shape: y = a|x - h| + k.': 'Un V : y = a|x - h| + k, de pointe (h ; k).',
-  'Find the tip (h, k), then a = rise / distance from the tip to another target.':
-    'Repère la pointe (h ; k) : chaque branche est une droite, a = Δy / Δx depuis la pointe.',
-  'A wave: y = A*sin(2pi x/T) or A*cos(2pi x/T).': 'Une sinusoïde : y = A*sin(2pi x/T) ou A*cos(2pi x/T).',
-  'Read the height of a top (A) and the distance from a top to the next one (the period T).':
-    "Lis la hauteur d'un maximum (l'amplitude A) et l'écart entre deux maximums (la période T).",
-  'Two pieces: min(a*x, c) or max(..., ...).': 'Deux morceaux : min(a*x, c) ou max(..., ...).',
-  'Find where the curve stops rising and its flat height: that is c. The ramp is rise / run.':
-    'La hauteur du plateau donne c. La pente de la montée vaut Δy / Δx.',
-  'A square root: y = a*sqrt(x) + k.': 'Une racine carrée : y = a*sqrt(x) + k.',
-  'f(0) gives k. Then a*sqrt(x) must add the rest: divide by the square root of x at a target.':
-    "f(0) donne k. Ensuite a*sqrt(x) doit ajouter le reste : divise par la racine de l'abscisse d'une cible.",
+  'No hints and no solution: every day, it is up to you.': 'Pas d\'indice ni de solution : chaque jour, à toi de jouer.',
 
   // Éditeur
   'Select / move': 'Sélectionner / déplacer',

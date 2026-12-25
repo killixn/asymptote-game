@@ -77,7 +77,7 @@ describe('french version', () => {
     expect(t('Hint {i}/{n}', { i: 1, n: 3 })).toBe('Indice 1/3');
     const r = parseFormula('sin(');
     expect(r.ok ? '' : r.error.message).toMatch(/manque|incomplète/);
-    for (let d = 1; d <= 6; d++) for (const hint of dailyLevel(new Date(2027, 0, d)).hints) expect(hint, hint).not.toMatch(/\b(the|is|and)\b/);
+    for (let d = 1; d <= 6; d++) expect(dailyLevel(new Date(2027, 0, d)).intro).toMatch(/^Un nouveau défi/);
     setLang('en');
     expect(localizeLevel(LEVELS[0]).name).toBe('First Shot');
   });

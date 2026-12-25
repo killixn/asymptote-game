@@ -47,7 +47,7 @@ You don't aim with an angle or a power bar. You aim with the shape of the curve:
 - **Bosses**: they never move while your bullet is in the air. Between shots they move to a position shown in dashed lines, change the arena at each phase, and regrow their weak points unless a single shot hits them all.
 - **Guides and hints**: an interactive guide with sliders for each new idea, and three hints per level that guide your reasoning (which shape, which method, which numbers to read off the grid) before the answer is offered.
 - **Golf**: clear a level with as few characters as possible. Your Arcade formulas count too.
-- **Daily challenge**: a new generated level every day, the same for everyone. Share your result as a short text, without giving away the formulas.
+- **Daily challenge**: a new generated level every day, the same for everyone, with no hints and no solution. Share your result as a short text, without giving away the formulas.
 - **Training**: a free graph to try any function.
 - **Notebook**: a page for every family of functions you've used to hit a target, with your formula.
 - **Level editor**: place targets, rocks and walls, test your level, then share it with a link or export it to a file.

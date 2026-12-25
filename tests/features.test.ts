@@ -23,7 +23,10 @@ describe('daily challenge', () => {
       expect(lv.targets.every((t) => Number.isInteger(t.x)), lv.id).toBe(true);
       const simpler = simplerThan(lv.solution![0]);
       expect(levelShortcuts(lv, 1, 1, simpler), `${lv.id}: y = ${lv.solution![0]}`).toEqual([]);
-      shapes.add(lv.hints[0]);
+      // a challenge, not a lesson: nothing to read but the briefing
+      expect(lv.hints).toEqual([]);
+      expect(lv.noHelp).toBe(true);
+      shapes.add(lv.solution![0].match(/sin|cos|sqrt|min|max|\||\^2/)?.[0] ?? 'line');
     }
     expect(shapes.size).toBeGreaterThanOrEqual(5);
   }, 120_000);

@@ -34,9 +34,6 @@ const r2 = (v: number) => Math.round(v * 100) / 100;
 
 interface Family {
   name: string;
-  hint: string;
-  /** Third hint: what to read on the grid. */
-  method: string;
   /** Simpler shapes that must not be able to win the day. */
   simpler: FamilyId[];
   make: (rand: () => number) => string;
@@ -54,16 +51,12 @@ const range = (rand: () => number, a: number, b: number) => a + (b - a) * rand()
 const FAMILIES: Family[] = [
   {
     name: 'line',
-    hint: 'A straight line is enough: y = a*x + b.',
-    method: 'Measure rise / run between two targets, then walk back to x = 0 for the start.',
     simpler: ['constant', 'originLine'],
     make: (r) => `${r2(range(r, -0.35, 0.35))}x ${r() < 0.5 ? '-' : '+'} ${r1(range(r, 0.5, 3))}`,
     xs: (r) => spread(r, 3),
   },
   {
     name: 'hill',
-    hint: 'A hill or a bowl: y = a(x - h)^2 + k.',
-    method: 'Find the top or the bottom (h, k), then a = drop / distance^2 to another target.',
     simpler: ['constant', 'line'],
     make: (r) => {
       const h = r1(range(r, 7, 14));
@@ -78,8 +71,6 @@ const FAMILIES: Family[] = [
   },
   {
     name: 'v',
-    hint: 'A V shape: y = a|x - h| + k.',
-    method: 'Find the tip (h, k), then a = rise / distance from the tip to another target.',
     simpler: ['constant', 'line', 'parabola'],
     make: (r) => {
       const h = r1(range(r, 6, 14));
@@ -94,8 +85,6 @@ const FAMILIES: Family[] = [
   },
   {
     name: 'wave',
-    hint: 'A wave: y = A*sin(2pi x/T) or A*cos(2pi x/T).',
-    method: 'Read the height of a top (A) and the distance from a top to the next one (the period T).',
     simpler: ['constant', 'line', 'parabola', 'v'],
     make: (r) => {
       const a = r1(range(r, 1.5, 3.5));
@@ -110,8 +99,6 @@ const FAMILIES: Family[] = [
   },
   {
     name: 'plateau',
-    hint: 'Two pieces: min(a*x, c) or max(..., ...).',
-    method: 'Find where the curve stops rising and its flat height: that is c. The ramp is rise / run.',
     simpler: ['constant', 'line', 'parabola', 'v', 'sqrt', 'wave'],
     make: (r) => {
       const a = r2(range(r, 0.3, 0.8));
@@ -126,8 +113,6 @@ const FAMILIES: Family[] = [
   },
   {
     name: 'root',
-    hint: 'A square root: y = a*sqrt(x) + k.',
-    method: 'f(0) gives k. Then a*sqrt(x) must add the rest: divide by the square root of x at a target.',
     simpler: ['constant', 'line', 'parabola', 'v'],
     make: (r) => `${r2(range(r, 0.8, 1.8))}sqrt(x) - ${r1(range(r, 0.5, 2.5))}`,
     xs: (r) => [1, Math.round(range(r, 5, 8)), Math.round(range(r, 12, 14)), 20],
@@ -142,7 +127,7 @@ export function dailyId(date: Date): string {
 }
 
 /** Bump when the generator changes, so that a cached day is rebuilt. */
-const DAILY_VERSION = 2;
+const DAILY_VERSION = 3;
 const CACHE_KEY = 'asymptote-daily';
 const built = new Map<string, Level>();
 
@@ -189,7 +174,9 @@ function buildDaily(date: Date): Level {
     id,
     name: `${t('Daily')} - ${label}`,
     par: 1,
-    hints: [t('A straight line from the cannon.'), t('slope = rise / run.'), t('The target is 15 to the right and 3 up.')],
+    intro: t('A new challenge every day. One curve hits every target.'),
+    hints: [],
+    noHelp: true,
     solution: ['0.2x'],
     targets: [{ x: 15, y: 3 }],
     asteroids: [],
@@ -251,7 +238,9 @@ function tryBuild(rand: () => number, id: string, label: string): Level | null {
     name: `${t('Daily')} - ${label}`,
     par: 1,
     intro: t('A new challenge every day. One curve hits every target.'),
-    hints: [t(`The answer has the shape of ${fam.name === 'v' ? 'a V' : `a ${fam.name}`}.`), t(fam.hint), t(fam.method)],
+    // a daily challenge, not a lesson: no hints, and the solution is never shown
+    hints: [],
+    noHelp: true,
 
     solution: [src],
     targets,
