@@ -2847,12 +2847,27 @@ kbd {
 
 /* home screen, upright: the credits go under the buttons, clear of EN / FR */
 @media (max-width: 600px) {
+  /* credits on a phone: one faint line along the bottom edge, under the music */
   .menu-footer {
-    position: static;
-    margin-top: 22px;
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: calc(6px + env(safe-area-inset-bottom));
     justify-content: center;
-    flex-wrap: wrap;
-    row-gap: 6px;
+    font-size: 9.5px;
+    color: #a9a69e;
+  }
+
+  .menu-footer > * {
+    padding: 0 7px;
+  }
+
+  .menu-footer > * + * {
+    border-left-color: var(--line);
+  }
+
+  .music-formulas {
+    bottom: calc(18px + env(safe-area-inset-bottom));
   }
 
   .menu-center {
@@ -3118,4 +3133,13 @@ kbd {
   padding-top: 6px;
   background: #ecebe6;
   border-left: 1px solid var(--line);
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.btn-sub {
+  text-align: center;
+  line-height: 1.3;
 }

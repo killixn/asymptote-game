@@ -145,7 +145,11 @@ export class MenuScreen implements Screen {
         : t('to play today');
     if (txt === this.dailyText) return;
     this.dailyText = txt;
-    this.dailyEl.textContent = txt;
+    // the time stays in one piece when a narrow button wraps the line
+    const time = run?.won ? formatWait(msToNextDaily(now)) : '';
+    const i = time ? txt.lastIndexOf(time) : -1;
+    if (i < 0) this.dailyEl.textContent = txt;
+    else this.dailyEl.replaceChildren(txt.slice(0, i), h('span', { class: 'nowrap' }, time), txt.slice(i + time.length));
     this.dailyEl.classList.toggle('done', !!run?.won);
   }
 
@@ -176,7 +180,8 @@ export class MenuScreen implements Screen {
     const half = SECTION_SPAN / 2;
     const sx = (x: number) => ((x + half) / SECTION_SPAN) * w;
     const top = Math.max(hh * 0.6, 440);
-    const bottom = hh - FORMULA_H - 8;
+    // on a phone the credits line sits under the music formulas
+    const bottom = hh - FORMULA_H - 8 - (w <= 600 ? 18 : 0);
     const unitY = Math.max(2, (bottom - top) / 50);
     const zeroY = bottom - 16 * unitY;
     const sy = (v: number) => zeroY - v * unitY;
