@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { decodeLevel, encodeLevel, LEVEL_HASH, levelLink, sanitizeLevel } from '../src/game/levelcode';
+import { decodeLevel, encodeLevel, LEVEL_HASH, levelLink, sanitizeLevel, solutionClears } from '../src/game/levelcode';
 import { LEVELS } from '../src/game/levels';
 import type { Level } from '../src/game/types';
 
@@ -64,5 +64,18 @@ describe('level links', () => {
     expect(lv.targets[0]).toEqual({ x: 100, y: -100, r: 5 });
     expect(lv.asteroids).toEqual([{ x: 5, y: 2, r: 0.2 }]);
     expect(lv.walls).toEqual([{ x: 3, y: 0, w: 200, h: 0.1 }]);
+  });
+});
+
+describe('sharing a level', () => {
+  it('needs a solution that clears it', () => {
+    const one: Level = { id: 'custom-a', name: 'a', par: 1, hints: [], solution: ['0.2x'], targets: [{ x: 10, y: 2 }], asteroids: [], walls: [] };
+    expect(solutionClears(one)).toBe(true);
+    expect(solutionClears({ ...one, solution: [] })).toBe(false);
+    expect(solutionClears({ ...one, solution: ['0.5x'] })).toBe(false);
+    expect(solutionClears({ ...one, solution: ['sin('] })).toBe(false);
+    // a rock in the way: the same shot no longer clears it
+    expect(solutionClears({ ...one, asteroids: [{ x: 5, y: 1, r: 0.8 }] })).toBe(false);
+    for (const lv of LEVELS.filter((l) => !l.boss)) expect(solutionClears(lv), lv.id).toBe(true);
   });
 });

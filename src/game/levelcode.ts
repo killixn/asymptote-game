@@ -4,6 +4,8 @@
 
 import { SITE_URL } from '../config';
 import { t } from '../i18n';
+import { parseFormula } from '../math/formula';
+import { simulateShot } from './simulate';
 import type { Level } from './types';
 
 const num = (v: unknown, d: number) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
@@ -93,4 +95,21 @@ export const LEVEL_HASH = 'level=';
 /** Address that opens the level in the game. */
 export function levelLink(lv: Level): string {
   return `${SITE_URL}#${LEVEL_HASH}${encodeLevel(lv)}`;
+}
+
+/**
+ * Does the level's own solution clear it? A level is shared only if so: it
+ * proves the level can be done, and stuck players get an answer that works.
+ */
+export function solutionClears(lv: Level): boolean {
+  const sol = lv.solution ?? [];
+  if (lv.targets.length === 0 || sol.length === 0) return false;
+  const destroyed = new Set<number>();
+  for (const src of sol) {
+    const r = parseFormula(src);
+    if (!r.ok) return false;
+    const res = simulateShot(r.formula.fn, lv, { destroyed });
+    if (res.ok) res.destroyed.forEach((k) => destroyed.add(k));
+  }
+  return destroyed.size === lv.targets.length;
 }

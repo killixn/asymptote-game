@@ -50,7 +50,7 @@ You don't aim with an angle or a power bar. You aim with the shape of the curve:
 - **Daily challenge**: a new generated level every day, the same for everyone, with no hints and no solution. Share your result as a short text, without giving away the formulas.
 - **Training**: a free graph to try any function.
 - **Achievements**: 33 goals for every kind of player, from the first clear to 100 % in Golf mode, with progress bars, a graph-paper badge where a curve hits the target once unlocked, a popup and a jingle when one unlocks, and 5 hidden ones. A level cleared after showing the solution still opens the next one, but earns no achievement, medal or golf score. The second tab is the function collection: a page for every family of functions you've used to hit a target, with your formula.
-- **Level editor**: place targets, rocks and walls, test your level, then share it with a link or export it to a file.
+- **Level editor**: laid out like a level. Place targets, rocks and walls, with undo and redo, duplicate (Ctrl+D) and arrow keys to move them. The solution is drawn on the map and checked as you type, and a button looks for a simpler shape (a constant, a line, a parabola...) that would clear your level too. Test it, then share it with a link or export it to a file: both need a solution that clears the level, so every shared level can be done.
 - **Music made of functions**: every voice of the soundtrack is a curve y = f(x). The music keeps playing between screens and speeds up in decisive moments. Your bullet plays notes of the current chord as it flies.
 - **English and French**, chosen on the home screen.
 

@@ -7,7 +7,7 @@ import 'katex/dist/katex.min.css';
 import './styles.css';
 
 import { App } from './app';
-import { decodeLevel, LEVEL_HASH } from './game/levelcode';
+import { decodeLevel, LEVEL_HASH, solutionClears } from './game/levelcode';
 import { unlockEarned } from './game/achievements';
 import { installAchievementPopup } from './ui/achievement-popup';
 import { t } from './i18n';
@@ -30,6 +30,8 @@ if (link) {
   else if (link.startsWith(LEVEL_HASH)) {
     try {
       const level = decodeLevel(link.slice(LEVEL_HASH.length));
+      // the editor shares only cleared levels: a link made by hand must be too
+      if (!solutionClears(level)) throw new Error('not cleared');
       // kept in "My levels", unless the player already has it (their own link)
       if (!app.save.custom.some((l) => l.id === level.id)) {
         app.save.saveCustom(level);

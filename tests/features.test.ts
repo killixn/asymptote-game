@@ -3,7 +3,7 @@ import { dailyLevel } from '../src/game/daily';
 import { familiesOf } from '../src/game/notebook';
 import { golfChars, SaveStore } from '../src/game/progress';
 import { LEVELS } from '../src/game/levels';
-import { levelShortcuts, type FamilyId } from '../src/game/shortcuts';
+import { levelShortcuts, simplerThanSolution, type FamilyId } from '../src/game/shortcuts';
 import { simulateShot } from '../src/game/simulate';
 import { emptyGeometry } from '../src/game/types';
 import { mustCompile, parseFormula } from '../src/math/formula';
@@ -119,5 +119,21 @@ describe('unlocking', () => {
       const first = i === 0 || LEVELS[i - 1].world !== lv.world;
       expect(save.isUnlocked(lv.id), lv.id).toBe(first);
     }
+  });
+});
+
+describe('editor shortcut search', () => {
+  it('looks for the shapes simpler than the solution', () => {
+    expect(simplerThanSolution(['0.5x + 1'])).toEqual(['constant']);
+    expect(simplerThanSolution(['-0.1(x - 8)^2 + 4'])).toEqual(['constant', 'originLine', 'line']);
+    expect(simplerThanSolution(['2sin(x/2)'])).toEqual(['constant', 'originLine', 'line', 'parabola', 'v', 'sqrt']);
+    expect(simplerThanSolution(['3tanh(x - 8)'])).toContain('wave');
+    // the hardest shot of the solution counts
+    expect(simplerThanSolution(['x', '|x - 6|'])).toEqual(['constant', 'originLine', 'line', 'parabola']);
+  });
+
+  it('finds a constant that clears a one-target level', () => {
+    const lv = { id: 'custom-t', name: 't', par: 1, hints: [], solution: ['0.2x'], targets: [{ x: 10, y: 2 }], asteroids: [], walls: [] };
+    expect(levelShortcuts(lv, 2, 1, simplerThanSolution(lv.solution)).length).toBe(1);
   });
 });

@@ -6,7 +6,8 @@
 
 import { BULLET_RADIUS, TARGET_RADIUS } from '../config';
 import type { Fn } from '../math/compile';
-import { mustCompile } from '../math/formula';
+import { mustCompile, parseFormula } from '../math/formula';
+import { familiesOf } from './notebook';
 import { afterShot, bossStart, stageGeometry } from './boss';
 import { simulateShot } from './simulate';
 import type { Level, LevelGeometry, Target } from './types';
@@ -216,4 +217,23 @@ export function blockShortcuts(lv: Level, fams: FamilyId[], maxRocks = 3): boole
     lv.asteroids.push({ x: best.x, y: best.y, r: best.r });
   }
   return false;
+}
+
+/** Notebook families, ranked from the simplest; past the wave, anything goes. */
+const RANK: Record<string, number> = { line: 1, power: 2, abs: 3, sqrt: 4, sin: 5, cos: 5 };
+const LADDER: FamilyId[][] = [['constant'], ['originLine', 'line'], ['parabola'], ['v'], ['sqrt'], ['wave']];
+
+/**
+ * For a player-made level: the families simpler than its solution. A line
+ * solution must not be beaten by a constant, a parabola by a line, and so on.
+ */
+export function simplerThanSolution(solution: string[]): FamilyId[] {
+  let rank = 0;
+  for (const src of solution) {
+    const r = parseFormula(src);
+    if (!r.ok) continue;
+    const fams = familiesOf(r.formula.node);
+    rank = Math.max(rank, fams.length ? Math.max(...fams.map((f) => RANK[f] ?? 6)) : 1);
+  }
+  return LADDER.slice(0, rank).flat();
 }
