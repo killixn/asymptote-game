@@ -397,6 +397,13 @@ export const FR: Record<string, string> = {
   Overkill: 'Démesure',
   'Clear a level with a formula of 60 characters or more.': "Termine un niveau avec une formule d'au moins 60 caractères.",
 
+  // Pavé de saisie sur téléphone
+  'Move the cursor left': 'Déplacer le curseur à gauche',
+  'Move the cursor right': 'Déplacer le curseur à droite',
+  "The phone's keyboard, for letters": 'Le clavier du téléphone, pour les lettres',
+  'More functions': 'Plus de fonctions',
+  Digits: 'Chiffres',
+
   // Raccourcis clavier
   'Keyboard shortcuts': 'Raccourcis clavier',
   'Keyboard shortcuts (?)': 'Raccourcis clavier (?)',

@@ -34,6 +34,9 @@ export class FormulaInput {
       type: 'text',
       spellcheck: false,
       autocomplete: 'off',
+      autocapitalize: 'off',
+      autocorrect: 'off',
+      enterkeyhint: 'go',
       placeholder: opts.placeholder ?? 'e.g. 0.5x + 1',
     });
     this.preview = h('div', { class: 'formula-preview' });
@@ -113,8 +116,7 @@ export class FormulaInput {
    */
   insert(text: string): void {
     const el = this.input;
-    const a = el.selectionStart ?? el.value.length;
-    const b = el.selectionEnd ?? a;
+    const [a, b] = this.caret();
     const sel = el.value.slice(a, b);
     let ins = text;
     let caret = a + text.length;
@@ -127,6 +129,52 @@ export class FormulaInput {
     el.setSelectionRange(caret, caret);
     this.histPos = -1;
     this.update();
+  }
+
+  /** Where the text goes when the field has not been focused yet: at the end. */
+  private caret(): [number, number] {
+    const el = this.input;
+    if (document.activeElement !== el) return [el.value.length, el.value.length];
+    const a = el.selectionStart ?? el.value.length;
+    return [a, el.selectionEnd ?? a];
+  }
+
+  /** Deletes the selection, or the character before the cursor (on-screen keypad). */
+  backspace(): void {
+    const el = this.input;
+    const [a, b] = this.caret();
+    const from = a === b ? Math.max(0, a - 1) : a;
+    el.value = el.value.slice(0, from) + el.value.slice(b);
+    el.focus();
+    el.setSelectionRange(from, from);
+    this.histPos = -1;
+    this.update();
+  }
+
+  moveCaret(d: number): void {
+    const el = this.input;
+    const [a, b] = this.caret();
+    const p = Math.max(0, Math.min(el.value.length, (d < 0 ? Math.min(a, b) : Math.max(a, b)) + (a === b ? d : 0)));
+    el.focus();
+    el.setSelectionRange(p, p);
+  }
+
+  /**
+   * True while the on-screen keypad replaces the phone's keyboard (which then
+   * stays hidden); false brings the phone's keyboard back, for letters.
+   */
+  ownKeyboard = false;
+
+  useOwnKeyboard(own: boolean): void {
+    this.ownKeyboard = own;
+    const el = this.input;
+    const focused = document.activeElement === el;
+    el.inputMode = own ? 'none' : 'text';
+    // the phone only shows or hides its keyboard when the field gets the focus again
+    if (focused) {
+      el.blur();
+      el.focus();
+    } else if (!own) el.focus();
   }
 
   /** Re-reads the formula (after a parameter changed). */

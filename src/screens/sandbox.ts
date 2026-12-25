@@ -17,12 +17,12 @@ import { h } from '../ui/dom';
 import { aimInfo, AimDial } from '../ui/dial';
 import { FormulaInput } from '../ui/formula-input';
 import { Keypad } from '../ui/keypad';
+import { isCompact, layoutPlay, panelChevron, setPanelOpen } from '../ui/layout';
 import { Params } from '../ui/params';
 import { ViewControl } from '../render/viewport';
 import { LESSONS, type Lesson } from '../game/lessons';
 import { LessonView } from '../ui/lesson-view';
 import { MenuScreen } from './menu';
-import { BOTTOM_H, sideWidth, TOP_H } from './play';
 import { localizeLesson, t } from '../i18n';
 
 interface Curve {
@@ -83,6 +83,11 @@ export class SandboxScreen implements Screen {
     this.mouse = e.clientX >= v.x && e.clientX <= v.x + v.w && e.clientY >= v.y && e.clientY <= v.y + v.h ? { x: e.clientX, y: e.clientY } : null;
   };
   private onLeave = () => (this.mouse = null);
+  /** On phones, touching the map folds the panel away. */
+  private onMapDown = () => {
+    if (isCompact(this.root)) setPanelOpen(this.root, false);
+  };
+  private keypad!: Keypad;
   private onKey = (e: KeyboardEvent) => {
     if (this.lesson) return;
     if (e.key === 'Escape') this.leave();
@@ -120,12 +125,19 @@ export class SandboxScreen implements Screen {
       ),
       h(
         'aside',
-        { class: 'side-col', style: { top: `${TOP_H}px`, bottom: `${BOTTOM_H}px`, width: `${sideWidth(this.app.w)}px` } },
+        // on phones the list starts folded: the graph is what matters here
+        { class: 'side-col' },
         this.params.el,
         h(
           'section',
           { class: 'briefing' },
-          h('div', { class: 'briefing-head' }, h('span', { class: 'briefing-title' }, t('Curves'))),
+          h(
+            'div',
+            { class: 'briefing-head', onclick: () => isCompact(this.root) && this.root.querySelector('.side-col')?.classList.toggle('open') },
+            h('span', { class: 'briefing-title' }, t('Curves')),
+            h('span', { class: 'panel-spot' }),
+            panelChevron(),
+          ),
           h(
             'div',
             { class: 'briefing-body' },
@@ -143,10 +155,10 @@ export class SandboxScreen implements Screen {
         { class: 'console' },
         this.dial.el,
         h('div', { class: 'aim' }, this.input.el, h('button', { class: 'btn primary fire', onclick: () => this.fire() }, t('Fire'), h('kbd', null, t('Enter')))),
-        new Keypad(
+        (this.keypad = new Keypad(
           () => this.input,
           () => this.app.audio.sfx('key'),
-        ).el,
+        )).el,
       ),
     );
     this.app.ui.append(this.root);
@@ -159,6 +171,7 @@ export class SandboxScreen implements Screen {
     window.addEventListener('keydown', this.onKey);
     this.app.canvas.addEventListener('pointermove', this.onMove);
     this.app.canvas.addEventListener('pointerleave', this.onLeave);
+    this.app.canvas.addEventListener('pointerdown', this.onMapDown);
     this.view.attach();
   }
 
@@ -168,16 +181,15 @@ export class SandboxScreen implements Screen {
     window.removeEventListener('keydown', this.onKey);
     this.app.canvas.removeEventListener('pointermove', this.onMove);
     this.app.canvas.removeEventListener('pointerleave', this.onLeave);
+    this.app.canvas.removeEventListener('pointerdown', this.onMapDown);
     this.app.audio.toneStop();
     this.app.audio.duck(false);
   }
 
   resize(): void {
-    const side = sideWidth(this.app.w);
-    this.cam.fit({ x: 0, y: TOP_H, w: this.app.w - side, h: this.app.h - TOP_H - BOTTOM_H }, 14);
+    const { mode, map } = layoutPlay(this.root, this.app.w, this.app.h, this.keypad, [this.input]);
+    this.cam.fit(map, mode === 'wide' ? 14 : 8);
     this.view.fitted();
-    const col = this.root?.querySelector<HTMLElement>('.side-col');
-    if (col) col.style.width = `${side}px`;
   }
 
   private leave(): void {
@@ -326,6 +338,7 @@ export class SandboxScreen implements Screen {
   // ───────────── Tir ─────────────
 
   private fire(): void {
+    if (isCompact(this.root)) setPanelOpen(this.root, false);
     this.app.audio.unlock();
     const c = this.current;
     const res = c?.result;

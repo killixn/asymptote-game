@@ -35,6 +35,7 @@ import { h, starsHtml } from '../ui/dom';
 import { aimInfo, AimDial } from '../ui/dial';
 import { FormulaInput, renderLatex } from '../ui/formula-input';
 import { Keypad } from '../ui/keypad';
+import { isCompact, layoutPlay, panelChevron, setPanelOpen } from '../ui/layout';
 import { parseFormula } from '../math/formula';
 import { Params } from '../ui/params';
 import { ViewControl } from '../render/viewport';
@@ -83,8 +84,7 @@ interface ActiveShot {
   doneReal: number;
 }
 
-export const TOP_H = 64;
-export const BOTTOM_H = 150;
+export { BOTTOM_H, sideWidth, TOP_H } from '../ui/layout';
 
 /** Closest point of a shot's path to (x, y). */
 function closestOnPath(r: ShotResult, x: number, y: number): { d: number; px: number; py: number } {
@@ -119,7 +119,6 @@ interface Floater {
 }
 const TRACE_LABEL: Record<TraceMode, string> = { last3: 'last 3', last1: 'last 1', all: 'all', none: 'hidden' };
 const traceLabel = (m: TraceMode) => tr(TRACE_LABEL[m]);
-export const sideWidth = (w: number) => (w < 1150 ? 250 : 310);
 
 export class PlayScreen implements Screen {
   private cam = new Camera();
@@ -214,6 +213,11 @@ export class PlayScreen implements Screen {
         : null;
   };
   private onLeave = () => (this.mouse = null);
+  /** On phones, touching the map folds the panel away. */
+  private onMapDown = () => {
+    if (isCompact(this.root)) setPanelOpen(this.root, false);
+  };
+  private keypad!: Keypad;
 
   constructor(
     private app: App,
@@ -304,12 +308,19 @@ export class PlayScreen implements Screen {
       this.toastEl,
       h(
         'aside',
-        { class: 'side-col', style: { top: `${TOP_H}px`, bottom: `${BOTTOM_H}px`, width: `${sideWidth(this.app.w)}px` } },
+        // open at first: on phones it folds once the player fires or touches the map
+        { class: 'side-col open' },
         this.params.el,
         h(
           'section',
           { class: 'briefing' },
-          h('div', { class: 'briefing-head' }, h('span', { class: 'briefing-title' }, tr('Briefing'))),
+          h(
+            'div',
+            { class: 'briefing-head', onclick: (e: Event) => this.togglePanel(e) },
+            h('span', { class: 'briefing-title' }, tr('Briefing')),
+            h('span', { class: 'panel-spot' }),
+            panelChevron(),
+          ),
           this.briefBody,
           this.hintTotal() ? this.hintBtn : null,
         ),
@@ -325,10 +336,10 @@ export class PlayScreen implements Screen {
           this.input.el,
           h('button', { class: 'btn primary fire', onclick: () => this.fire() }, tr('Fire'), h('kbd', null, tr('Enter'))),
         ),
-        new Keypad(
+        (this.keypad = new Keypad(
           () => (this.state === 'aim' ? this.input : null),
           () => this.app.audio.sfx('key'),
-        ).el,
+        )).el,
       ),
       this.overlay,
     );
@@ -346,6 +357,7 @@ export class PlayScreen implements Screen {
     window.addEventListener('keydown', this.onKey);
     this.app.canvas.addEventListener('pointermove', this.onMove);
     this.app.canvas.addEventListener('pointerleave', this.onLeave);
+    this.app.canvas.addEventListener('pointerdown', this.onMapDown);
     this.view.attach();
     setTimeout(() => this.input.focus(), 50);
   }
@@ -355,6 +367,7 @@ export class PlayScreen implements Screen {
     this.lesson?.close();
     this.app.canvas.removeEventListener('pointermove', this.onMove);
     this.app.canvas.removeEventListener('pointerleave', this.onLeave);
+    this.app.canvas.removeEventListener('pointerdown', this.onMapDown);
     this.view.detach();
     this.app.audio.toneStop();
     this.app.audio.duck(false);
@@ -364,11 +377,18 @@ export class PlayScreen implements Screen {
   }
 
   resize(): void {
-    const side = sideWidth(this.app.w);
-    this.cam.fit({ x: 0, y: TOP_H, w: this.app.w - side, h: this.app.h - TOP_H - BOTTOM_H }, 14);
+    const { mode, map } = layoutPlay(this.root, this.app.w, this.app.h, this.keypad, [this.input]);
+    // on phones the traces button sits in the panel's title bar, the top bar is too narrow
+    const spot = mode === 'wide' ? this.shotsEl : this.root.querySelector('.briefing .panel-chevron');
+    if (spot && this.tracesBtn.nextSibling !== spot) spot.parentElement?.insertBefore(this.tracesBtn, spot);
+    this.cam.fit(map, mode === 'wide' ? 14 : 8);
     this.view.fitted();
-    const col = this.root?.querySelector<HTMLElement>('.side-col');
-    if (col) col.style.width = `${side}px`;
+  }
+
+  /** Phones: the panel's title bar opens or folds it (not when its traces button is used). */
+  private togglePanel(e: Event): void {
+    if (!isCompact(this.root) || (e.target as HTMLElement).closest('.chip-btn-traces')) return;
+    this.root.querySelector('.side-col')?.classList.toggle('open');
   }
 
   /** What will move after the next shot, in words (the graph shows it dashed). */
@@ -544,6 +564,7 @@ export class PlayScreen implements Screen {
       return;
     }
     if (this.state !== 'aim') return;
+    if (isCompact(this.root)) setPanelOpen(this.root, false);
     const res = this.input.result ?? this.params.parse(this.input.value);
     if (!res.ok) {
       this.input.flashError();
