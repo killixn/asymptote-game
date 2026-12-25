@@ -10,6 +10,7 @@ import { FAMILIES, familiesOf } from '../game/notebook';
 import { endMessage, pointAt, simulateShot, type ShotEvent, type ShotResult } from '../game/simulate';
 import type { Level, LevelGeometry } from '../game/types';
 import { dailyShareText } from '../game/share';
+import { dailyStats } from '../game/daily-stats';
 import { shortcutsButton, type Shortcut, type ShortcutGroup } from '../ui/shortcuts';
 import { formatWait, msToNextDaily } from '../game/daily';
 import { achName, runAchievements, unlockEarned, type Achievement } from '../game/achievements';
@@ -951,11 +952,13 @@ export class PlayScreen implements Screen {
             class: 'btn small primary',
             title: tr('Copy a summary of your run, without the formulas'),
             onclick: () => {
+              const date = this.level.id.slice('daily-'.length);
               const text = dailyShareText({
-                date: this.level.id.slice('daily-'.length),
+                date,
                 par: this.level.par,
                 targetXs: this.level.targets.map((tg) => tg.x),
                 shots: official.shots,
+                streak: dailyStats(this.app.save.dailyRecord(), date).streak,
               });
               void navigator.clipboard?.writeText(text).then(
                 () => (shareBtn!.textContent = tr('Copied!')),
