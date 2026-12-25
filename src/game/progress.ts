@@ -1,16 +1,24 @@
 // Sauvegarde locale : étoiles, réglages, niveaux créés dans l'éditeur.
 
 import type { Volumes } from '../audio/engine';
+import { sanitizeLevel } from './levelcode';
 import { LEVELS } from './levels';
 import type { Level } from './types';
 import type { Lang } from '../i18n';
 
 export type TraceMode = 'last3' | 'last1' | 'all' | 'none';
 
+/** How fast the bullet flies, compared to the normal speed. */
+export const SPEEDS = [1, 1.6, 2.5] as const;
+
 export interface Settings extends Volumes {
   shake: boolean;
   /** Traces fantômes affichées en partie. */
   traces: TraceMode;
+  /** Bullet speed, one of SPEEDS. */
+  speed: number;
+  /** Open the guides of a level the first time it is played. */
+  autoGuides: boolean;
   /** Langue de l'interface ; absente avant le premier choix. */
   lang?: Lang;
 }
@@ -35,7 +43,7 @@ const KEY = 'asymptote.save.v1';
 const DEFAULTS: SaveData = {
   version: 1,
   stars: {},
-  settings: { music: 0.6, sfx: 0.8, tone: 0.7, shake: true, traces: 'last3' },
+  settings: { music: 0.6, sfx: 0.8, tone: 0.7, shake: true, traces: 'last3', speed: 1, autoGuides: true },
   custom: [],
 };
 
@@ -168,11 +176,70 @@ export class SaveStore {
     this.persist();
   }
 
+  /** Erases stars, golf scores, medals and the notebook; settings and custom levels stay. */
   resetProgress(): void {
     this.data.stars = {};
+    this.data.golf = {};
+    this.data.bulls = [];
+    this.data.notebook = {};
+    this.persist();
+  }
+
+  /** The guides will show as new again, and open by themselves if that is on. */
+  resetGuides(): void {
+    this.data.lessonsSeen = [];
+    this.persist();
+  }
+
+  /** The whole save, as a file to keep or to move to another browser. */
+  exportData(): string {
+    return JSON.stringify({ game: 'asymptote', ...this.data }, null, 2);
+  }
+
+  /** Replaces the save with an exported one; throws if the file is not a save. */
+  importData(json: string): void {
+    const o = JSON.parse(json) as Record<string, unknown>;
+    if (!o || o.game !== 'asymptote' || o.version !== 1) throw new Error('Not an Asymptote save.');
+    const rec = <T>(v: unknown, ok: (n: unknown) => boolean): Record<string, T> =>
+      v && typeof v === 'object' && !Array.isArray(v) ? (Object.fromEntries(Object.entries(v).filter(([, n]) => ok(n))) as Record<string, T>) : {};
+    const isNum = (n: unknown) => typeof n === 'number' && Number.isFinite(n);
+    const strs = (v: unknown) => (Array.isArray(v) ? v.filter((s): s is string => typeof s === 'string') : []);
+    const s = rec<unknown>(o.settings, () => true) as Partial<Settings>;
+    const d = DEFAULTS.settings;
+    const settings: Settings = {
+      music: isNum(s.music) ? clamp01(s.music!) : d.music,
+      sfx: isNum(s.sfx) ? clamp01(s.sfx!) : d.sfx,
+      tone: isNum(s.tone) ? clamp01(s.tone!) : d.tone,
+      shake: typeof s.shake === 'boolean' ? s.shake : d.shake,
+      traces: (['last3', 'last1', 'all', 'none'] as TraceMode[]).includes(s.traces!) ? s.traces! : d.traces,
+      speed: (SPEEDS as readonly number[]).includes(s.speed!) ? s.speed! : d.speed,
+      autoGuides: typeof s.autoGuides === 'boolean' ? s.autoGuides : d.autoGuides,
+    };
+    const lang = s.lang === 'en' || s.lang === 'fr' ? s.lang : this.data.settings.lang;
+    if (lang) settings.lang = lang;
+    const custom: Level[] = [];
+    for (const lv of Array.isArray(o.custom) ? o.custom : []) {
+      try {
+        custom.push(sanitizeLevel(lv));
+      } catch {
+        // a broken level is left out
+      }
+    }
+    this.data = {
+      version: 1,
+      stars: rec(o.stars, (n) => isNum(n) && (n as number) >= 0 && (n as number) <= 3),
+      golf: rec(o.golf, (n) => isNum(n) && (n as number) > 0),
+      bulls: strs(o.bulls),
+      lessonsSeen: strs(o.lessonsSeen),
+      notebook: rec(o.notebook, (e) => !!e && typeof e === 'object' && typeof (e as { formula?: unknown }).formula === 'string'),
+      settings,
+      custom,
+    };
     this.persist();
   }
 }
+
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
 /** Golf score of a formula: its characters, spaces not counted. */
 export function golfChars(src: string): number {

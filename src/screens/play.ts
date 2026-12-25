@@ -292,7 +292,7 @@ export class PlayScreen implements Screen {
     this.refreshHud();
     this.dial.set(aimInfo(null));
     this.buildGuides();
-    if (!this.opts.isTest) setTimeout(() => this.openUnseen(), 250);
+    if (!this.opts.isTest && this.app.save.settings.autoGuides) setTimeout(() => this.openUnseen(), 250);
     window.addEventListener('keydown', this.onKey);
     this.app.canvas.addEventListener('pointermove', this.onMove);
     this.app.canvas.addEventListener('pointerleave', this.onLeave);
@@ -714,7 +714,9 @@ export class PlayScreen implements Screen {
   }
 
   update(dt: number): void {
-    this.time += dt * this.timeScale;
+    // the bullet speed setting applies to the shots, not to the replay
+    const fast = this.shot && this.replaying < 0 ? this.app.save.settings.speed : 1;
+    this.time += dt * this.timeScale * fast;
     this.particles.update(dt * Math.min(this.timeScale, 2));
     this.shake = Math.max(0, this.shake - dt);
     const shot = this.shot;
