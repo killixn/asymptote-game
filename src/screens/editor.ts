@@ -6,6 +6,7 @@ import { MENU_TRACK } from '../audio/music';
 import { TARGET_RADIUS, WORLD } from '../config';
 import { LEVELS } from '../game/levels';
 import { endMessage, simulateShot } from '../game/simulate';
+import { levelLink, sanitizeLevel } from '../game/levelcode';
 import type { Level } from '../game/types';
 import { parseFormula, type Fn } from '../math/formula';
 import { formatNumber } from '../math/latex';
@@ -56,37 +57,6 @@ function newLevel(): Level {
     asteroids: [],
     walls: [],
   };
-}
-
-const num = (v: unknown, d: number) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
-
-/** Vérifie et nettoie un niveau importé (fichier JSON). */
-export function sanitizeLevel(raw: unknown): Level {
-  if (!raw || typeof raw !== 'object') throw new Error('Invalid file.');
-  const o = raw as Record<string, unknown>;
-  const arr = (k: string) => (Array.isArray(o[k]) ? (o[k] as Record<string, unknown>[]) : []);
-  const strs = (k: string) => (Array.isArray(o[k]) ? (o[k] as unknown[]).map(String).slice(0, 20) : []);
-  const lv: Level = {
-    id: typeof o.id === 'string' && o.id.startsWith('custom-') ? o.id : `custom-${Date.now().toString(36)}`,
-    name: typeof o.name === 'string' ? o.name.slice(0, 60) : t('Imported level'),
-    par: Math.max(1, Math.min(20, Math.round(num(o.par, 1)))),
-    intro: typeof o.intro === 'string' ? o.intro.slice(0, 400) : '',
-    hints: strs('hints'),
-    solution: strs('solution'),
-    targets: arr('targets').map((t) => {
-      const r: Level['targets'][number] = { x: num(t.x, 5), y: num(t.y, 0) };
-      if (typeof t.r === 'number') r.r = t.r;
-      return r;
-    }),
-    asteroids: arr('asteroids').map((a) => {
-      return { x: num(a.x, 5), y: num(a.y, 0), r: Math.max(0.2, num(a.r, 1)) };
-    }),
-    walls: arr('walls').map((w) => {
-      return { x: num(w.x, 5), y: num(w.y, 0), w: Math.max(0.1, num(w.w, 1)), h: Math.max(0.1, num(w.h, 1)) };
-    }),
-    // older files may hold mirrors, portals, target order or motion: they are dropped
-  };
-  return lv;
 }
 
 export class EditorScreen implements Screen {
@@ -481,6 +451,7 @@ export class EditorScreen implements Screen {
         h('button', { class: 'btn small primary', onclick: () => this.saveDraft() }, t('Save')),
         h('button', { class: 'btn small', onclick: () => this.confirmDiscard() && this.load(newLevel()) }, t('New')),
         h('button', { class: 'btn small', onclick: () => this.exportFile() }, t('Export')),
+        this.linkButton(),
         h('button', { class: 'btn small', onclick: () => fileInput.click() }, t('Import')),
         fileInput,
       ),
@@ -609,6 +580,25 @@ export class EditorScreen implements Screen {
 
   private leave(): void {
     if (this.confirmDiscard()) this.app.go(new MenuScreen(this.app));
+  }
+
+  /** Copies a link that opens the level in the game, for anyone. */
+  private linkButton(): HTMLButtonElement {
+    const btn = h('button', { class: 'btn small', title: t('Copy a link that opens this level in the game') }, t('Copy link'));
+    let timer = 0;
+    btn.onclick = () => {
+      if (this.draft.targets.length === 0) return alert(t('Add at least one target before sharing.'));
+      const done = (label: string) => {
+        btn.textContent = label;
+        window.clearTimeout(timer);
+        timer = window.setTimeout(() => (btn.textContent = t('Copy link')), 2000);
+      };
+      void navigator.clipboard?.writeText(levelLink(this.draft)).then(
+        () => done(t('Link copied!')),
+        () => done(t('Copy failed')),
+      );
+    };
+    return btn;
   }
 
   private exportFile(): void {

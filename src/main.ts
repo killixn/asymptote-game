@@ -7,7 +7,9 @@ import 'katex/dist/katex.min.css';
 import './styles.css';
 
 import { App } from './app';
-import { playDaily } from './screens/levelselect';
+import { decodeLevel, LEVEL_HASH } from './game/levelcode';
+import { t } from './i18n';
+import { playCustom, playDaily } from './screens/levelselect';
 import { MenuScreen } from './screens/menu';
 
 const canvas = document.getElementById('game') as HTMLCanvasElement;
@@ -22,4 +24,14 @@ if (link) {
   history.replaceState(null, '', location.pathname + location.search);
   // the daily level takes a moment to build: let the menu show first
   if (link === 'daily') setTimeout(() => playDaily(app), 50);
+  else if (link.startsWith(LEVEL_HASH)) {
+    try {
+      const level = decodeLevel(link.slice(LEVEL_HASH.length));
+      // kept in "My levels", unless the player already has it (their own link)
+      if (!app.save.custom.some((l) => l.id === level.id)) app.save.saveCustom(level);
+      playCustom(app, level);
+    } catch {
+      setTimeout(() => alert(t('This level link is broken or incomplete.')), 50);
+    }
+  }
 }

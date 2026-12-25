@@ -50,7 +50,7 @@ You don't aim with an angle or a power bar. You aim with the shape of the curve:
 - **Daily challenge**: a new generated level every day, the same for everyone. Share your result as a short text, without giving away the formulas.
 - **Training**: a free graph to try any function.
 - **Notebook**: a page for every family of functions you've used to hit a target, with your formula.
-- **Level editor**: place targets, rocks and walls, test your level, then export or import it.
+- **Level editor**: place targets, rocks and walls, test your level, then share it with a link or export it to a file.
 - **Music made of functions**: every voice of the soundtrack is a curve y = f(x). The music keeps playing between screens and speeds up in decisive moments. Your bullet plays notes of the current chord as it flies.
 - **English and French**, chosen on the home screen.
 
