@@ -6,7 +6,7 @@
 import { fillTemplate, stepFormula, type Lesson, type LessonStep } from '../game/lessons';
 import { parseFormula } from '../math/formula';
 import { h } from './dom';
-import { renderLatex } from './formula-input';
+import { renderLatex } from './tex';
 import { localizeLesson, t } from '../i18n';
 
 export interface LessonViewOptions {

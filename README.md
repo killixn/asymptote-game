@@ -101,7 +101,7 @@ npm run dev
 | `npm run analyze [-- ids]` | the level design checker (see below) |
 | `npm run render-music [-- main\|boss\|boss-final\|calm]` | renders the soundtrack to a WAV file in `audio-preview/` |
 
-The game is a static web app with no backend and no dependencies at runtime besides KaTeX and two fonts. Formulas go through a hand-written parser and compiler, never `eval`. Progress is saved in `localStorage`.
+The game is a static web app with no backend and no dependencies at runtime besides KaTeX and two fonts. Formulas go through a hand-written parser and compiler, never `eval`. Progress is saved in `localStorage`. KaTeX is loaded apart, once the menu is up, which halves the code to download before the first screen; a formula written before it arrives shows as plain text and is redrawn.
 
 ### Level design checks
 

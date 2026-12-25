@@ -1505,6 +1505,14 @@ kbd {
   font-size: 1.05em;
 }
 
+/* a formula written before KaTeX has loaded */
+.tex-pending {
+  font-family: 'Times New Roman', serif;
+  font-style: italic;
+  font-size: 1.1em;
+  white-space: nowrap;
+}
+
 /* ───────── Tutoriels ───────── */
 
 .lesson-overlay {

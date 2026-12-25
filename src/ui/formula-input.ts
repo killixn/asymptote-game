@@ -1,9 +1,9 @@
 // Champ de saisie d'une fonction : aperçu KaTeX en direct, erreurs en
 // français, historique avec ↑ / ↓.
 
-import katex from 'katex';
 import { parseFormula, type FormulaResult } from '../math/formula';
 import { h } from './dom';
+import { renderLatex } from './tex';
 
 export interface FormulaInputOptions {
   placeholder?: string;
@@ -14,10 +14,6 @@ export interface FormulaInputOptions {
   onSubmit?: (r: FormulaResult | null) => void;
   /** Custom parser (used for parameters such as a, h, k). */
   parse?: (src: string) => FormulaResult;
-}
-
-export function renderLatex(latex: string): string {
-  return katex.renderToString(latex, { throwOnError: false, displayMode: false, strict: false });
 }
 
 export class FormulaInput {

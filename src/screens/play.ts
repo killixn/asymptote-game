@@ -33,7 +33,8 @@ import {
 import { Particles } from '../render/particles';
 import { h, starsHtml } from '../ui/dom';
 import { aimInfo, AimDial, type DialReading } from '../ui/dial';
-import { FormulaInput, renderLatex } from '../ui/formula-input';
+import { FormulaInput } from '../ui/formula-input';
+import { renderLatex } from '../ui/tex';
 import { Keypad } from '../ui/keypad';
 import { isCompact, layoutPlay, panelChevron, setPanelOpen } from '../ui/layout';
 import { parseFormula } from '../math/formula';
