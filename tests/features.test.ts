@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dailyLevel } from '../src/game/daily';
+import { dailyDifficulty, dailyLevel } from '../src/game/daily';
 import { familiesOf } from '../src/game/notebook';
 import { golfChars, SaveStore } from '../src/game/progress';
 import { LEVELS } from '../src/game/levels';
@@ -21,20 +21,40 @@ describe('daily challenge', () => {
       expect(r.destroyed.length, `${lv.id}: y = ${lv.solution![0]}`).toBe(lv.targets.length);
       expect(lv.targets.length).toBeGreaterThanOrEqual(3);
       expect(lv.targets.every((t) => Number.isInteger(t.x)), lv.id).toBe(true);
-      const simpler = simplerThan(lv.solution![0]);
+      expect(lv.difficulty, lv.id).toBe(dailyDifficulty(day));
+      const simpler = lv.difficulty! > 1 ? SIMPLE : simplerThan(lv.solution![0]);
       expect(levelShortcuts(lv, 1, 1, simpler), `${lv.id}: y = ${lv.solution![0]}`).toEqual([]);
       // a challenge, not a lesson: nothing to read but the briefing
       expect(lv.hints).toEqual([]);
       expect(lv.noHelp).toBe(true);
-      shapes.add(lv.solution![0].match(/sin|cos|sqrt|min|max|\||\^2/)?.[0] ?? 'line');
+      shapes.add(lv.solution![0].match(/\|sin|exp.*cos|\^\(x.*sin|sin.*sin|x sin|x cos|2\^.*cos|exp|2\^|\^3|min|max|sin|cos|sqrt|\||\^2/)?.[0] ?? 'line');
     }
-    expect(shapes.size).toBeGreaterThanOrEqual(5);
-  }, 120_000);
+    expect(shapes.size).toBeGreaterThanOrEqual(12);
+  }, 180_000);
+
+  it('gets harder through the week, from a warm-up on Monday to Sunday', () => {
+    const week = Array.from({ length: 7 }, (_, i) => dailyLevel(new Date(2027, 1, 1 + i)));
+    expect(week.map((lv) => lv.difficulty)).toEqual([1, 2, 2, 3, 3, 4, 5]);
+    // more targets, smaller ones, and gates
+    expect(week[0].targets.length).toBe(4);
+    expect(week[6].targets.length).toBe(6);
+    expect(week[6].targets.every((t) => t.r! < 0.45)).toBe(true);
+    expect(week[6].walls.length).toBeGreaterThanOrEqual(4);
+  }, 60_000);
+
+  it('keeps the levels of the days before the weekly challenges', () => {
+    expect(dailyDifficulty(new Date(2026, 11, 27))).toBeUndefined();
+    expect(dailyLevel(new Date(2026, 11, 25)).solution).toEqual(['3.1sin(2pi x/8)']);
+    expect(dailyLevel(new Date(2026, 11, 26)).solution).toEqual(['-0.34x + 2.4']);
+    expect(dailyLevel(new Date(2026, 11, 27)).solution).toEqual(['0.2x - 1.8']);
+  });
 });
 
-/** The shapes a daily answer must not be replaceable with. */
+const SIMPLE: FamilyId[] = ['constant', 'line', 'parabola', 'v', 'sqrt', 'wave'];
+
+/** The shapes a Monday answer must not be replaceable with. */
 function simplerThan(src: string): FamilyId[] {
-  if (src.includes('min') || src.includes('max')) return ['constant', 'line', 'parabola', 'v', 'sqrt', 'wave'];
+  if (src.includes('min') || src.includes('max')) return SIMPLE;
   if (src.includes('sin') || src.includes('cos') || src.includes('sqrt')) return ['constant', 'line', 'parabola', 'v'];
   if (src.includes('|')) return ['constant', 'line', 'parabola'];
   if (src.includes('^2')) return ['constant', 'line'];

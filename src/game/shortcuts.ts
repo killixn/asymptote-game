@@ -174,9 +174,11 @@ function containsShot(id: FamilyId, shot: string): boolean {
 /**
  * For a one-shot level (the daily challenge): adds up to `maxRocks` rocks that
  * stop every shot of these families from winning, without touching the path
- * of the solution. Returns false if some shortcut is left.
+ * of the solution. Returns false if some shortcut is left. `through` are
+ * openings every winning curve must pass (gates), as circles, to sort out the
+ * candidates quickly.
  */
-export function blockShortcuts(lv: Level, fams: FamilyId[], maxRocks = 3): boolean {
+export function blockShortcuts(lv: Level, fams: FamilyId[], maxRocks = 3, through: Target[] = []): boolean {
   const sol = simulateShot(mustCompile(lv.solution![0]), lv);
   const all = lv.targets.map((_, i) => i);
   const until = (r: ReturnType<typeof simulateShot>): [number, number][] => {
@@ -192,7 +194,7 @@ export function blockShortcuts(lv: Level, fams: FamilyId[], maxRocks = 3): boole
     let fits = 0;
     search: for (const id of fams)
       for (const [, fn] of familyGrid(id)) {
-        if (!fitsTargets(fn, lv.targets, 0.05)) continue;
+        if (!fitsTargets(fn, lv.targets, 0.05) || !fitsTargets(fn, through)) continue;
         // so many curves fit the targets alone that a few rocks will not do
         if (++fits > 4000) return false;
         const r = simulateShot(fn, lv);

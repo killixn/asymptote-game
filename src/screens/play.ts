@@ -12,7 +12,7 @@ import type { Level, LevelGeometry } from '../game/types';
 import { dailyShareText } from '../game/share';
 import { dailyStats } from '../game/daily-stats';
 import { shortcutsButton, type Shortcut, type ShortcutGroup } from '../ui/shortcuts';
-import { formatWait, msToNextDaily } from '../game/daily';
+import { difficultyName, formatWait, msToNextDaily } from '../game/daily';
 import { achName, runAchievements, unlockEarned, type Achievement } from '../game/achievements';
 import { afterShot, bossCentre, bossStart, bossWillMove, stageGeometry, totalTargets, type BossState, type BossStep } from '../game/boss';
 import { Camera } from '../render/camera';
@@ -959,6 +959,7 @@ export class PlayScreen implements Screen {
                 targetXs: this.level.targets.map((tg) => tg.x),
                 shots: official.shots,
                 streak: dailyStats(this.app.save.dailyRecord(), date).streak,
+                difficulty: this.level.difficulty ? difficultyName(this.level.difficulty) : undefined,
               });
               void navigator.clipboard?.writeText(text).then(
                 () => (shareBtn!.textContent = tr('Copied!')),

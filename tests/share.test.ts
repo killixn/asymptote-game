@@ -47,6 +47,7 @@ describe('daily share text', () => {
   it('shows a run of days from the second one', () => {
     expect(dailyShareText({ ...base, shots: [all(false)], streak: 1 }).split('\n')[0]).toBe('Asymptote daily #3: 1 shot');
     expect(dailyShareText({ ...base, shots: [all(false)], streak: 5 }).split('\n')[0]).toBe('Asymptote daily #3: 1 shot · streak 5');
+    expect(dailyShareText({ ...base, shots: [all(false)], streak: 5, difficulty: 'expert' }).split('\n')[0]).toBe('Asymptote daily #3: 1 shot · expert · streak 5');
     setLang('fr');
     expect(dailyShareText({ ...base, shots: [all(false)], streak: 5 }).split('\n')[0]).toBe('Asymptote, défi #3 : 1 tir · série 5');
   });

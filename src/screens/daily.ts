@@ -3,7 +3,7 @@
 
 import type { App, Screen } from '../app';
 import { CALM_TRACK } from '../audio/music';
-import { dailyId, formatWait, msToNextDaily } from '../game/daily';
+import { dailyId, difficultyName, formatWait, msToNextDaily } from '../game/daily';
 import { dailyStats, SHOT_COLUMNS, type DailyStats } from '../game/daily-stats';
 import { dailyNumber, dailyShareText } from '../game/share';
 import type { Level } from '../game/types';
@@ -29,7 +29,8 @@ export class DailyScreen implements Screen {
     const run = this.app.save.dailyRun(date);
     const shots = run?.shots ?? [];
     const stats = dailyStats(this.app.save.dailyRecord(), date);
-    const text = dailyShareText({ date, par: this.level.par, targetXs: this.level.targets.map((tg) => tg.x), shots, streak: stats.streak });
+    const level = this.level.difficulty ? difficultyName(this.level.difficulty) : undefined;
+    const text = dailyShareText({ date, par: this.level.par, targetXs: this.level.targets.map((tg) => tg.x), shots, streak: stats.streak, difficulty: level });
     const [y, m, d] = date.split('-').map(Number);
     const day = new Date(y, m - 1, d).toLocaleDateString(getLang() === 'fr' ? 'fr-FR' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
     const shareBtn = h('button', { class: 'btn primary' }, t('Share result'));
@@ -58,7 +59,7 @@ export class DailyScreen implements Screen {
           h(
             'section',
             { class: 'daily-card' },
-            h('div', { class: 'result-kicker' }, day),
+            h('div', { class: 'result-kicker' }, level ? `${day} · ${level}` : day),
             h('h2', null, t(shots.length > 1 ? 'Cleared in {n} shots' : 'Cleared in {n} shot', { n: shots.length })),
             h('pre', { class: 'share-preview' }, text),
             h('div', { class: 'row' }, shareBtn, h('button', { class: 'btn', onclick: () => this.practice() }, t('Practice again'))),

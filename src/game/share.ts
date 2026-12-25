@@ -31,7 +31,7 @@ export function dailyNumber(iso: string): number {
  * right, then one sentence that says what the game is and dares the reader.
  * No formula is given away.
  */
-export function dailyShareText(o: { date: string; par: number; shots: SharedShot[]; targetXs: number[]; streak?: number }): string {
+export function dailyShareText(o: { date: string; par: number; shots: SharedShot[]; targetXs: number[]; streak?: number; difficulty?: string }): string {
   const order = o.targetXs.map((x, i) => ({ x, i })).sort((a, b) => a.x - b.x).map((e) => e.i);
   const row = (s: SharedShot) =>
     order
@@ -43,6 +43,7 @@ export function dailyShareText(o: { date: string; par: number; shots: SharedShot
   const n = o.shots.length;
   const rows = n <= MAX_ROWS ? o.shots : o.shots.filter((s) => s.hits.length > 0);
   let head = t(n > 1 ? 'Asymptote daily #{num}: {n} shots' : 'Asymptote daily #{num}: {n} shot', { num: dailyNumber(o.date), n });
+  if (o.difficulty) head += ` · ${o.difficulty}`;
   // a run of days is worth showing from the second one
   if ((o.streak ?? 0) >= 2) head += ` · ${t('streak {n}', { n: o.streak! })}`;
   const lines = [head, '', ...rows.map(row)];

@@ -9,7 +9,7 @@ import { h } from '../ui/dom';
 import { EditorScreen } from './editor';
 import { LevelSelectScreen, playDaily } from './levelselect';
 import { AchievementsScreen } from './achievements';
-import { dailyId, dailyLevel, formatWait, msToNextDaily } from '../game/daily';
+import { dailyDifficulty, dailyId, dailyLevel, difficultyName, formatWait, msToNextDaily } from '../game/daily';
 import { SandboxScreen } from './sandbox';
 import { SettingsScreen } from './settings';
 import { getLang, setLang, t, type Lang } from '../i18n';
@@ -143,12 +143,15 @@ export class MenuScreen implements Screen {
       : run?.shots.length
         ? t(run.shots.length > 1 ? 'in progress, {n} shots' : 'in progress, {n} shot', { n: run.shots.length })
         : t('to play today');
-    if (txt === this.dailyText) return;
-    this.dailyText = txt;
+    // the difficulty of the day, so that Sunday's expert challenge is no surprise
+    const d = dailyDifficulty(now);
+    const sub = !run?.won && d ? `${txt} · ${difficultyName(d)}` : txt;
+    if (sub === this.dailyText) return;
+    this.dailyText = sub;
     // the time stays in one piece when a narrow button wraps the line
     const time = run?.won ? formatWait(msToNextDaily(now)) : '';
     const i = time ? txt.lastIndexOf(time) : -1;
-    if (i < 0) this.dailyEl.textContent = txt;
+    if (i < 0) this.dailyEl.textContent = sub;
     else this.dailyEl.replaceChildren(txt.slice(0, i), h('span', { class: 'nowrap' }, time), txt.slice(i + time.length));
     this.dailyEl.classList.toggle('done', !!run?.won);
   }

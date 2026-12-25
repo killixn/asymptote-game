@@ -45,6 +45,8 @@ export interface Level extends LevelGeometry {
   lessons?: string[];
   /** A challenge, not a lesson: no hints, and the solution is never shown. */
   noHelp?: boolean;
+  /** Daily challenge: from 1 (Monday, a warm-up) to 5 (Sunday, expert). */
+  difficulty?: number;
   /** Solution de référence (un tir par ligne), vérifiée par les tests. */
   solution?: string[];
   /** Niveau de boss : corps dessiné autour des points faibles, musique dédiée. */
