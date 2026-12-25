@@ -72,7 +72,8 @@ export class App {
   }
 
   private resize(): void {
-    this.dpr = Math.min(2, window.devicePixelRatio || 1);
+    // phones are at 3 pixels per point: anything less is upscaled, and blurry
+    this.dpr = Math.min(3, window.devicePixelRatio || 1);
     this.w = window.innerWidth;
     this.h = window.innerHeight;
     this.canvas.width = Math.round(this.w * this.dpr);
