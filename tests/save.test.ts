@@ -8,6 +8,9 @@ const played = () => {
   s.recordBullseye('w1-1');
   s.noteFamily('line', '0.5x', 'First Shot');
   s.markLessonSeen('slope');
+  s.recordClear('w1-1', 'none');
+  s.recordDaily('2026-12-25', 2);
+  s.unlockAchievement('golf-1');
   s.updateSettings({ speed: 1.6, autoGuides: false, music: 0.3 });
   s.saveCustom({ id: 'custom-abc', name: 'Mine', par: 1, intro: '', hints: [], solution: [], targets: [{ x: 5, y: 1 }], asteroids: [], walls: [] });
   return s;
@@ -62,6 +65,9 @@ describe('save data', () => {
     expect(s.golfBest('w1-1')).toBeUndefined();
     expect(s.hasBullseye('w1-1')).toBe(false);
     expect(s.notebookEntry('line')).toBeUndefined();
+    expect(s.hasAchievement('golf-1')).toBe(false);
+    expect(s.solved('w1-1')).toBe(false);
+    expect(s.dailyWins()).toEqual([]);
     expect(s.settings.speed).toBe(1.6);
     expect(s.custom).toHaveLength(1);
     expect(s.lessonSeen('slope')).toBe(true);

@@ -1,6 +1,7 @@
 // Éditeur de niveaux : placer cibles, obstacles, murs, miroirs, portails,
 // régler le mouvement, vérifier la solution, tester, enregistrer, exporter.
 
+import { unlockEarned } from '../game/achievements';
 import type { App, Screen } from '../app';
 import { MENU_TRACK } from '../audio/music';
 import { TARGET_RADIUS, WORLD } from '../config';
@@ -562,6 +563,7 @@ export class EditorScreen implements Screen {
 
   private saveDraft(): void {
     this.app.save.saveCustom(this.draft);
+    unlockEarned(this.app.save, ['editor-save']);
     this.dirty = false;
     this.renderPanel();
     this.app.audio.sfx('hint');

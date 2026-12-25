@@ -1963,3 +1963,226 @@ kbd {
 .recap-next {
   margin-top: 12px;
 }
+
+/* achievement unlocked popup */
+.ach-popups {
+  position: fixed;
+  top: 76px;
+  right: 18px;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.ach-popup {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: 320px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--panel-solid);
+  border: 1px solid var(--line-strong);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+  opacity: 0;
+  transform: translateX(24px);
+  transition:
+    opacity 0.25s,
+    transform 0.25s;
+}
+
+.ach-popup.show {
+  opacity: 1;
+  transform: none;
+}
+
+
+.ach-popup small {
+  display: block;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+
+.ach-popup b {
+  display: block;
+  font-size: 15px;
+}
+
+.ach-popup span {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* achievements screen */
+.ach-tabs {
+  margin-left: 18px;
+}
+
+.ach-section {
+  margin-bottom: 30px;
+}
+
+.ach-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+}
+
+.ach-card {
+  display: flex;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+
+.ach-card.done {
+  border-color: var(--amber);
+}
+
+.ach-card.secret {
+  border-style: dashed;
+  background: transparent;
+}
+
+
+
+
+.ach-body h3 {
+  margin: 0 0 3px;
+  font: 700 15px var(--sans);
+}
+
+.ach-body p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+
+.ach-bar {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.ach-bar i {
+  display: block;
+  height: 100%;
+  background: var(--text);
+}
+
+
+.ach-new {
+  color: var(--amber);
+  font-weight: 600;
+}
+
+/* achievement badge: graph paper, a target, and the curve that hit it */
+.ach-icon {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #fbfaf7;
+  border: 1px solid var(--line);
+}
+
+.ach-icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: none;
+}
+
+.ach-grid {
+  stroke: #e7e5de;
+  stroke-width: 1;
+}
+
+.ach-axes {
+  stroke: #c9c6bd;
+  stroke-width: 1;
+}
+
+.ach-curve {
+  stroke: var(--accent);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+.ach-target {
+  stroke: var(--danger);
+  stroke-width: 1.8;
+  fill: rgba(210, 60, 60, 0.12);
+}
+
+.ach-notch {
+  stroke: var(--danger);
+  stroke-width: 1.6;
+}
+
+.ach-dot {
+  fill: var(--danger);
+}
+
+.ach-cannon {
+  fill: var(--text);
+}
+
+.ach-target-off {
+  stroke: #9a978e;
+  stroke-width: 1.6;
+  stroke-dasharray: 3 2.4;
+}
+
+.ach-dot-off {
+  fill: #9a978e;
+}
+
+.ach-q {
+  fill: #8a877f;
+  font: 700 20px var(--mono);
+  text-anchor: middle;
+}
+
+.ach-card.done .ach-icon {
+  border-color: var(--line-strong);
+  background: #fff;
+}
+
+.ach-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* the status sits at the bottom, so cards of a row line up */
+.ach-status {
+  margin-top: auto;
+  padding-top: 9px;
+  font: 500 11px var(--mono);
+  color: var(--muted);
+}
+
+.ach-progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+}
+
+.ach-date {
+  color: var(--amber);
+}

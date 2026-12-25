@@ -39,7 +39,8 @@ export type SfxName =
   | 'lose'
   | 'error'
   | 'star'
-  | 'hint';
+  | 'hint'
+  | 'achievement';
 
 export interface Volumes {
   music: number;
@@ -861,6 +862,11 @@ export class AudioEngine {
         break;
       case 'hint':
         this.osc('triangle', 660, 990, t, 0.22, 0.08, 0.02);
+        break;
+      case 'achievement':
+        // a rising major arpeggio with a bell on top
+        [12, 16, 19, 24].forEach((s, i) => this.osc('triangle', semitoneToFreq(s), semitoneToFreq(s), t + i * 0.08, 0.35, 0.09, 0.005));
+        this.osc('sine', semitoneToFreq(36), semitoneToFreq(36), t + 0.32, 0.9, 0.07, 0.005);
         break;
     }
   }

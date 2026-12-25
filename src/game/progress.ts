@@ -36,6 +36,14 @@ interface SaveData {
   notebook?: Record<string, { formula: string; level: string }>;
   /** Mode golf : meilleur nombre de caractères par niveau. */
   golf?: Record<string, number>;
+  /** Achievements unlocked, with the time they were. */
+  achievements?: Record<string, number>;
+  /** Levels cleared without showing the solution (the ones that count for achievements). */
+  solved?: string[];
+  /** Levels cleared without showing any hint. */
+  clean?: string[];
+  /** Daily challenges won: date -> fewest shots. */
+  dailies?: Record<string, number>;
 }
 
 const KEY = 'asymptote.save.v1';
@@ -43,6 +51,7 @@ const KEY = 'asymptote.save.v1';
 const DEFAULTS: SaveData = {
   version: 1,
   stars: {},
+  solved: [],
   settings: { music: 0.6, sfx: 0.8, tone: 0.7, shake: true, traces: 'last3', speed: 1, autoGuides: true },
   custom: [],
 };
@@ -61,6 +70,8 @@ export class SaveStore {
           ...parsed,
           settings: { ...DEFAULTS.settings, ...(parsed.settings ?? {}) },
         };
+        // saves from before the achievements: every cleared level counts
+        if (!parsed.solved) this.data.solved = Object.keys(this.data.stars).filter((id) => this.data.stars[id] > 0);
       }
     } catch {
       /* sauvegarde illisible : on repart de zéro */
@@ -176,13 +187,58 @@ export class SaveStore {
     this.persist();
   }
 
-  /** Erases stars, golf scores, medals and the notebook; settings and custom levels stay. */
+  /** Erases stars, golf scores, medals, notebook and achievements; settings and custom levels stay. */
   resetProgress(): void {
     this.data.stars = {};
     this.data.golf = {};
     this.data.bulls = [];
     this.data.notebook = {};
+    this.data.achievements = {};
+    this.data.solved = [];
+    this.data.clean = [];
+    this.data.dailies = {};
     this.persist();
+  }
+
+  // ── Achievements
+
+  hasAchievement(id: string): boolean {
+    return !!this.data.achievements?.[id];
+  }
+
+  unlockAchievement(id: string): void {
+    if (this.hasAchievement(id)) return;
+    this.data.achievements = { ...(this.data.achievements ?? {}), [id]: Date.now() };
+    this.persist();
+  }
+
+  /** Cleared without showing the solution. */
+  solved(id: string): boolean {
+    return (this.data.solved ?? []).includes(id);
+  }
+
+  /** Cleared without showing any hint. */
+  clean(id: string): boolean {
+    return (this.data.clean ?? []).includes(id);
+  }
+
+  /** Records how a level was cleared: with hints, with the solution, or alone. */
+  recordClear(id: string, help: 'none' | 'hints' | 'solution'): void {
+    if (help !== 'solution' && !this.solved(id)) this.data.solved = [...(this.data.solved ?? []), id];
+    if (help === 'none' && !this.clean(id)) this.data.clean = [...(this.data.clean ?? []), id];
+    this.persist();
+  }
+
+  recordDaily(date: string, shots: number): void {
+    const best = this.data.dailies?.[date];
+    if (best !== undefined && best <= shots) return;
+    this.data.dailies = { ...(this.data.dailies ?? {}), [date]: shots };
+    this.persist();
+  }
+
+  /** Dates of the daily challenges won, "2026-12-25"... */
+  dailyWins(): string[] {
+    return Object.keys(this.data.dailies ?? {});
   }
 
   /** The guides will show as new again, and open by themselves if that is on. */
@@ -232,6 +288,10 @@ export class SaveStore {
       bulls: strs(o.bulls),
       lessonsSeen: strs(o.lessonsSeen),
       notebook: rec(o.notebook, (e) => !!e && typeof e === 'object' && typeof (e as { formula?: unknown }).formula === 'string'),
+      achievements: rec(o.achievements, isNum),
+      solved: Array.isArray(o.solved) ? strs(o.solved) : Object.keys(rec<number>(o.stars, (n) => isNum(n) && (n as number) > 0)),
+      clean: strs(o.clean),
+      dailies: rec(o.dailies, (n) => isNum(n) && (n as number) > 0),
       settings,
       custom,
     };

@@ -10,6 +10,7 @@ import { FAMILIES, familiesOf } from '../game/notebook';
 import { endMessage, pointAt, simulateShot, type ShotEvent, type ShotResult } from '../game/simulate';
 import type { Level, LevelGeometry } from '../game/types';
 import { dailyShareText } from '../game/share';
+import { achName, runAchievements, unlockEarned, type Achievement } from '../game/achievements';
 import { afterShot, bossCentre, bossStart, bossWillMove, stageGeometry, totalTargets, type BossState, type BossStep } from '../game/boss';
 import { Camera } from '../render/camera';
 import {
@@ -53,7 +54,12 @@ export interface PlayOptions {
   isTest?: boolean;
   /** Golf: the score is the number of characters typed; no parameters. */
   golf?: boolean;
+  /** Help shown so far on this level, kept when it restarts. */
+  help?: Help;
 }
+
+/** What the player saw before clearing a level: nothing, hints, or the solution. */
+type Help = 'none' | 'hints' | 'solution';
 
 interface ActiveShot {
   r: ShotResult;
@@ -128,6 +134,7 @@ export class PlayScreen implements Screen {
   private shipAngle = 0;
   private shake = 0;
   private hintsShown = 0;
+  private help: Help = 'none';
   private aimAngle = 0;
   private aimStart = NaN;
   private mouse: { x: number; y: number } | null = null;
@@ -204,7 +211,9 @@ export class PlayScreen implements Screen {
     private opts: PlayOptions,
   ) {
     this.level = localizeLevel(level);
+    this.help = opts.help ?? 'none';
     this.ghosts = opts.ghosts ?? [];
+    if (this.help === 'solution') this.golfFair = false;
     this.history = opts.history ?? [];
     this.geo = stageGeometry(level, this.bossSt);
     this.view = new ViewControl(this.cam, app.canvas);
@@ -451,6 +460,9 @@ export class PlayScreen implements Screen {
     const isSolution = this.hintsShown >= this.level.hints.length;
     const text = isSolution ? (this.level.solution ?? []).map((f) => `y = ${f}`).join(tr(', then ')) : this.level.hints[this.hintsShown];
     this.hintsShown++;
+    this.help = isSolution ? 'solution' : this.help === 'none' ? 'hints' : this.help;
+    // a copied solution is no golf score either
+    if (isSolution) this.golfFair = false;
     this.briefBody.querySelectorAll('.hint-item.latest').forEach((e) => e.classList.remove('latest'));
     this.briefBody.append(
       h(
@@ -573,6 +585,7 @@ export class PlayScreen implements Screen {
       if (this.app.save.settings.shake) this.shake = 0.2;
     }
     const miss = this.shot?.miss ?? null;
+    if (r.end.reason === 'undefined' && this.replaying < 0 && !this.opts.isTest) unlockEarned(this.app.save, ['h-undefined']);
     if (!allDone && this.replaying < 0) this.toast(miss ? `${miss.text}. ${endMessage(r.end)}` : endMessage(r.end), r.end.reason === 'out' ? 'info' : 'error');
     this.miss = miss;
   }
@@ -775,15 +788,18 @@ export class PlayScreen implements Screen {
     const record = this.opts.isTest || golf ? false : this.app.save.recordStars(this.level.id, stars);
     const gpar = golfPar(this.level.solution);
     // an Arcade win also counts in Golf, so a short run need not be replayed there
-    const golfRecord = !this.opts.isTest && (golf || this.golfFair) && this.app.save.recordGolf(this.level.id, this.strokes) && golf;
+    // with the solution shown, the level opens the next one but earns no medal or golf score
+    const copied = this.help === 'solution';
+    const golfRecord = !this.opts.isTest && !copied && (golf || this.golfFair) && this.app.save.recordGolf(this.level.id, this.strokes) && golf;
     const golfBest = this.app.save.golfBest(this.level.id);
     const notes = this.newFamilies.map((f) => tr(FAMILIES.find((x) => x.id === f)?.name ?? f));
     this.app.audio.setMood('menu');
     this.app.audio.sfx('win');
     for (let i = 0; i < (golf ? 3 : stars); i++) window.setTimeout(() => this.app.audio.sfx('star', i), 1100 + i * 260);
     const allBulls = this.bulls.size === totalTargets(this.level);
-    const newBull = allBulls && !this.opts.isTest && this.app.save.recordBullseye(this.level.id);
+    const newBull = allBulls && !this.opts.isTest && !copied && this.app.save.recordBullseye(this.level.id);
     const recap = golf || this.opts.isTest ? null : this.worldRecap();
+    const fresh = this.recordAchievements(stars);
     const parTxt = tr(this.shotsUsed > 1 ? '{n} shots - goal for 3 stars: {par}' : '{n} shot - goal for 3 stars: {par}', { n: this.shotsUsed, par: this.level.par });
     const buttons: HTMLElement[] = [];
     if (this.opts.onNext) {
@@ -857,6 +873,10 @@ export class PlayScreen implements Screen {
         record || golfRecord ? h('p', { class: 'record' }, tr('New best!')) : null,
         recap,
         notes.length ? h('p', { class: 'note-new' }, tr('New in your notebook: {list}', { list: notes.join(', ') })) : null,
+        fresh.length ? h('p', { class: 'ach-new' }, tr('Achievement unlocked: {list}', { list: fresh.map(achName).join(', ') })) : null,
+        this.help === 'solution' && !this.opts.isTest
+          ? h('p', { class: 'muted help-note' }, tr('Solution shown: the next level is open, but this clear earns no medal, golf score or achievement. Replay it on your own to earn them.'))
+          : null,
         h(
           'div',
           { class: `bull-medal ${allBulls ? 'on' : ''}` },
@@ -872,6 +892,36 @@ export class PlayScreen implements Screen {
     );
     this.winCard = this.overlay.firstElementChild as HTMLElement;
     window.setTimeout(() => (buttons[0] as HTMLButtonElement).focus(), 100);
+  }
+
+  /** Saves how the level was cleared and unlocks the achievements it earns. */
+  private recordAchievements(_stars: number): Achievement[] {
+    const save = this.app.save;
+    const id = this.level.id;
+    const golf = !!this.opts.golf;
+    if (!this.opts.isTest && !golf) save.recordClear(id, this.help);
+    if (!this.opts.isTest && id.startsWith('daily-')) save.recordDaily(id.slice('daily-'.length), this.shotsUsed);
+    const formulas = this.run.map((e) => e.formula);
+    if (this.help === 'solution' && !this.opts.isTest) return unlockEarned(save);
+    return unlockEarned(
+      save,
+      runAchievements({
+        levelId: id,
+        golf,
+        test: !!this.opts.isTest,
+        custom: id.startsWith('custom-'),
+        boss: !!this.level.boss,
+        formulas,
+        families: formulas.map((f) => {
+          const r = parseFormula(f);
+          return r.ok ? familiesOf(r.formula.node) : [];
+        }),
+        destroyed: this.run.map((e) => e.r.destroyed.length),
+        chars: this.strokes,
+        par: golfPar(this.level.solution),
+        hour: new Date().getHours(),
+      }),
+    );
   }
 
   /** After a boss: what its world taught, formula by formula, and what comes next. */
@@ -1000,7 +1050,7 @@ export class PlayScreen implements Screen {
   }
 
   private restart(): void {
-    this.app.go(new PlayScreen(this.app, this.level, { ...this.opts, ghosts: this.ghosts, history: this.history }));
+    this.app.go(new PlayScreen(this.app, this.level, { ...this.opts, ghosts: this.ghosts, history: this.history, help: this.help }));
   }
 
   // ───────────── Rendu ─────────────

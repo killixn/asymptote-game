@@ -8,6 +8,8 @@ import './styles.css';
 
 import { App } from './app';
 import { decodeLevel, LEVEL_HASH } from './game/levelcode';
+import { unlockEarned } from './game/achievements';
+import { installAchievementPopup } from './ui/achievement-popup';
 import { t } from './i18n';
 import { playCustom, playDaily } from './screens/levelselect';
 import { MenuScreen } from './screens/menu';
@@ -15,6 +17,7 @@ import { MenuScreen } from './screens/menu';
 const canvas = document.getElementById('game') as HTMLCanvasElement;
 const ui = document.getElementById('ui') as HTMLElement;
 const app = new App(canvas, ui);
+installAchievementPopup(app);
 app.go(new MenuScreen(app));
 
 // Links that players share open their target directly; the hash is then
@@ -28,7 +31,10 @@ if (link) {
     try {
       const level = decodeLevel(link.slice(LEVEL_HASH.length));
       // kept in "My levels", unless the player already has it (their own link)
-      if (!app.save.custom.some((l) => l.id === level.id)) app.save.saveCustom(level);
+      if (!app.save.custom.some((l) => l.id === level.id)) {
+        app.save.saveCustom(level);
+        unlockEarned(app.save, ['shared-play']);
+      }
       playCustom(app, level);
     } catch {
       setTimeout(() => alert(t('This level link is broken or incomplete.')), 50);

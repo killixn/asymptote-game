@@ -1,13 +1,11 @@
-// Notebook screen: one card per family of functions. A found family shows the
-// formula that first hit a target with it, drawn on a small graph.
+// Function collection, shown in the achievements screen: one card per family of
+// functions. A found family shows the formula that first hit a target with it,
+// drawn on a small graph.
 
-import type { App, Screen } from '../app';
-import { CALM_TRACK } from '../audio/music';
 import { FAMILIES } from '../game/notebook';
+import type { SaveStore } from '../game/progress';
 import { parseFormula } from '../math/formula';
-import { drawBackground } from '../render/draw';
 import { h } from '../ui/dom';
-import { MenuScreen } from './menu';
 import { t } from '../i18n';
 
 function miniGraph(formula: string, found: boolean): HTMLCanvasElement {
@@ -81,53 +79,19 @@ function miniGraph(formula: string, found: boolean): HTMLCanvasElement {
   return c;
 }
 
-export class NotebookScreen implements Screen {
-  constructor(private app: App) {}
-
-  enter(): void {
-    this.app.audio.playTrack(CALM_TRACK);
-    const save = this.app.save;
-    const found = FAMILIES.filter((f) => save.notebookEntry(f.id)).length;
-    const cards = FAMILIES.map((f) => {
-      const e = save.notebookEntry(f.id);
-      return h(
-        'article',
-        { class: `note-card ${e ? 'found' : 'missing'}` },
-        miniGraph(e?.formula ?? f.example, !!e),
-        h('h3', null, e ? t(f.name) : '???'),
-        h('p', { class: 'note-text' }, e ? t(f.text) : t('Hit a target with a new kind of function to fill this page.')),
-        e
-          ? h('p', { class: 'note-formula' }, `y = ${e.formula}`, h('span', { class: 'note-where' }, t('first used in {level}', { level: e.level })))
-          : h('p', { class: 'note-formula muted' }, t('try: {f}', { f: `y = ${f.example}` })),
-      );
-    });
-    this.app.ui.append(
-      h(
-        'div',
-        { class: 'screen levels notebook' },
-        h(
-          'header',
-          { class: 'page-head' },
-          h('button', { class: 'icon-btn', onclick: () => this.app.go(new MenuScreen(this.app)) }, '←'),
-          h('h1', null, t('Notebook')),
-          h('div', { class: 'spacer' }),
-          h('div', { class: 'chip' }, t('{n} / {total} families', { n: found, total: FAMILIES.length })),
-        ),
-        h(
-          'div',
-          { class: 'levels-scroll' },
-          h('p', { class: 'muted note-intro' }, t('Every kind of function you use to hit a target is written down here, with your formula.')),
-          h('div', { class: 'note-grid' }, ...cards),
-        ),
-      ),
+/** One card per family of functions: the formula that first hit a target with it, or an example. */
+export function notebookCards(save: SaveStore): HTMLElement[] {
+  return FAMILIES.map((f) => {
+    const e = save.notebookEntry(f.id);
+    return h(
+      'article',
+      { class: `note-card ${e ? 'found' : 'missing'}` },
+      miniGraph(e?.formula ?? f.example, !!e),
+      h('h3', null, e ? t(f.name) : '???'),
+      h('p', { class: 'note-text' }, e ? t(f.text) : t('Hit a target with a new kind of function to fill this page.')),
+      e
+        ? h('p', { class: 'note-formula' }, `y = ${e.formula}`, h('span', { class: 'note-where' }, t('first used in {level}', { level: e.level })))
+        : h('p', { class: 'note-formula muted' }, t('try: {f}', { f: `y = ${f.example}` })),
     );
-  }
-
-  exit(): void {}
-
-  update(): void {}
-
-  render(ctx: CanvasRenderingContext2D): void {
-    drawBackground(ctx, this.app.w, this.app.h, this.app.dpr, this.app.time);
-  }
+  });
 }

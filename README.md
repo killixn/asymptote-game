@@ -49,7 +49,7 @@ You don't aim with an angle or a power bar. You aim with the shape of the curve:
 - **Golf**: clear a level with as few characters as possible. Your Arcade formulas count too.
 - **Daily challenge**: a new generated level every day, the same for everyone, with no hints and no solution. Share your result as a short text, without giving away the formulas.
 - **Training**: a free graph to try any function.
-- **Notebook**: a page for every family of functions you've used to hit a target, with your formula.
+- **Achievements**: 33 goals for every kind of player, from the first clear to 100 % in Golf mode, with progress bars, a graph-paper badge where a curve hits the target once unlocked, a popup and a jingle when one unlocks, and 5 hidden ones. A level cleared after showing the solution still opens the next one, but earns no achievement, medal or golf score. The second tab is the function collection: a page for every family of functions you've used to hit a target, with your formula.
 - **Level editor**: place targets, rocks and walls, test your level, then share it with a link or export it to a file.
 - **Music made of functions**: every voice of the soundtrack is a curve y = f(x). The music keeps playing between screens and speeds up in decisive moments. Your bullet plays notes of the current chord as it flies.
 - **English and French**, chosen on the home screen.
@@ -109,9 +109,9 @@ The game is a static web app with no backend and no dependencies at runtime besi
 | Folder | Contents |
 |---|---|
 | `src/math/` | parser, compiler to JS functions, LaTeX output |
-| `src/game/` | levels, bosses, shot simulation, shortcut checker, daily generator, save data |
+| `src/game/` | levels, bosses, shot simulation, shortcut checker, daily generator, achievements, save data |
 | `src/render/` | canvas drawing: grid, curves, targets, bosses, particles |
-| `src/screens/` | menu, level select, play, training, notebook, editor, settings |
+| `src/screens/` | menu, level select, play, training, achievements and function collection, editor, settings |
 | `src/audio/` | Web Audio synthesis: music as functions, bullet notes, sound effects |
 | `src/i18n/` | French translation of the interface and the levels |
 | `scripts/` | level analysis and music rendering |

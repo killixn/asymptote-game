@@ -8,7 +8,7 @@ import { drawBackground } from '../render/draw';
 import { h } from '../ui/dom';
 import { EditorScreen } from './editor';
 import { LevelSelectScreen, playDaily } from './levelselect';
-import { NotebookScreen } from './notebook';
+import { AchievementsScreen } from './achievements';
 import { dailyId, dailyLevel } from '../game/daily';
 import { SandboxScreen } from './sandbox';
 import { SettingsScreen } from './settings';
@@ -79,7 +79,7 @@ export class MenuScreen implements Screen {
               'div',
               { class: 'menu-row' },
               h('button', { class: 'btn', onclick: go(new SandboxScreen(this.app)) }, t('Training')),
-              h('button', { class: 'btn', onclick: go(new NotebookScreen(this.app)) }, t('Notebook')),
+              h('button', { class: 'btn', onclick: go(new AchievementsScreen(this.app)) }, t('Achievements')),
               h('button', { class: 'btn', onclick: go(new EditorScreen(this.app)) }, t('Editor')),
             ),
             h('button', { class: 'btn settings-btn', onclick: go(new SettingsScreen(this.app)) }, t('Settings')),
