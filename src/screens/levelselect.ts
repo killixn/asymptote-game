@@ -11,6 +11,7 @@ import { h, starsHtml } from '../ui/dom';
 import { EditorScreen } from './editor';
 import { MenuScreen } from './menu';
 import { PlayScreen } from './play';
+import { DailyScreen } from './daily';
 import { localizeLevel, t, worldText } from '../i18n';
 
 export function playOfficial(app: App, index: number, golf = false): void {
@@ -29,8 +30,19 @@ export function playOfficial(app: App, index: number, golf = false): void {
   );
 }
 
+/**
+ * The daily challenge: today's official run, resumed where it was left; once
+ * won, its result page, from which it can be practised.
+ */
 export function playDaily(app: App): void {
-  app.go(new PlayScreen(app, dailyLevel(new Date()), { onExit: () => app.go(new MenuScreen(app)) }));
+  const lv = dailyLevel(new Date());
+  const date = lv.id.slice('daily-'.length);
+  const run = app.save.dailyRun(date);
+  // left during the flight of the winning shot: it is won all the same
+  if (run && !run.won && new Set(run.shots.flatMap((s) => s.hits.map((e) => e.index))).size >= lv.targets.length) app.save.finishDaily(date);
+  const page = (): DailyScreen => new DailyScreen(app, lv, () => app.go(new PlayScreen(app, lv, { daily: 'practice', onExit: () => app.go(page()) })));
+  if (app.save.dailyRun(date)?.won) app.go(page());
+  else app.go(new PlayScreen(app, lv, { daily: 'official', onExit: () => app.go(new MenuScreen(app)) }));
 }
 
 export function playCustom(app: App, lv: Level): void {

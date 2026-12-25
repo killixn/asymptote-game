@@ -143,8 +143,10 @@ export interface RunReport {
   test: boolean;
   custom: boolean;
   boss: boolean;
-  /** The formulas fired, in order. */
+  /** The formulas fired, in order, since the level was opened. */
   formulas: string[];
+  /** Every shot of the run, also those fired before leaving a daily challenge and coming back. */
+  shots: number;
   /** Function families used by each formula. */
   families: string[][];
   /** Targets destroyed by each shot. */
@@ -166,10 +168,10 @@ export function runAchievements(r: RunReport): string[] {
     out.push('golf-1');
     if (r.chars < r.par) out.push('golf-under');
   }
-  if (r.levelId.startsWith('daily-') && r.formulas.length === 1) out.push('daily-one');
+  if (r.levelId.startsWith('daily-') && r.shots === 1) out.push('daily-one');
   if (r.levelId === 'w4-1' && r.families.every((f) => f.includes('hyper') && !f.includes('exp')) && r.formulas.some((f) => f.includes('tanh'))) out.push('h-tanh');
   if (r.hour < 5) out.push('h-night');
-  if (r.formulas.length > 20) out.push('h-stubborn');
+  if (r.shots > 20) out.push('h-stubborn');
   if (r.formulas.some((f) => f.replace(/\s+/g, '').length >= 60)) out.push('h-overkill');
   return out;
 }

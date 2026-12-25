@@ -13,6 +13,7 @@ const run = (r: Partial<RunReport>): RunReport => ({
   custom: false,
   boss: false,
   formulas: ['0.5x + 1'],
+  shots: 1,
   families: [[]],
   destroyed: [2],
   chars: 6,
@@ -75,8 +76,10 @@ describe('achievements', () => {
     expect(runAchievements(run({ boss: true, destroyed: [1, 2] }))).toContain('flawless');
     expect(runAchievements(run({ boss: true, destroyed: [0, 3] }))).not.toContain('flawless');
     expect(runAchievements(run({ levelId: 'daily-2026-12-25' }))).toContain('daily-one');
+    // a shot fired before leaving and coming back counts
+    expect(runAchievements(run({ levelId: 'daily-2026-12-25', shots: 2 }))).not.toContain('daily-one');
     expect(runAchievements(run({ hour: 2 }))).toContain('h-night');
-    expect(runAchievements(run({ formulas: Array(21).fill('x') }))).toContain('h-stubborn');
+    expect(runAchievements(run({ shots: 21 }))).toContain('h-stubborn');
     expect(runAchievements(run({ test: true }))).toEqual(['editor-test']);
     const tanh = run({ levelId: 'w4-1', formulas: ['5.5tanh(0.35(x - 19)) + 3'], families: [['hyper']] });
     expect(runAchievements(tanh)).toContain('h-tanh');

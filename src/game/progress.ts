@@ -44,6 +44,20 @@ interface SaveData {
   clean?: string[];
   /** Daily challenges won: date -> fewest shots. */
   dailies?: Record<string, number>;
+  /** Today's official daily run: every shot counts, even after leaving. */
+  dailyRun?: DailyRun;
+}
+
+/** One shot of the official daily run, as the share text needs it. */
+export interface DailyShot {
+  formula: string;
+  hits: { index: number; bull: boolean }[];
+}
+
+export interface DailyRun {
+  date: string;
+  shots: DailyShot[];
+  won: boolean;
 }
 
 const KEY = 'asymptote.save.v1';
@@ -197,6 +211,7 @@ export class SaveStore {
     this.data.solved = [];
     this.data.clean = [];
     this.data.dailies = {};
+    this.data.dailyRun = undefined;
     this.persist();
   }
 
@@ -234,6 +249,27 @@ export class SaveStore {
     if (best !== undefined && best <= shots) return;
     this.data.dailies = { ...(this.data.dailies ?? {}), [date]: shots };
     this.persist();
+  }
+
+  /** The official run of that day's challenge, if it was started. */
+  dailyRun(date: string): DailyRun | undefined {
+    const r = this.data.dailyRun;
+    return r && r.date === date ? r : undefined;
+  }
+
+  /** Adds a shot to the official run of that day (a new day starts a new run). */
+  addDailyShot(date: string, shot: DailyShot): void {
+    const run = this.dailyRun(date) ?? { date, shots: [], won: false };
+    if (run.won) return;
+    this.data.dailyRun = { ...run, shots: [...run.shots, shot] };
+    this.persist();
+  }
+
+  finishDaily(date: string): void {
+    const run = this.dailyRun(date);
+    if (!run || run.won) return;
+    this.data.dailyRun = { ...run, won: true };
+    this.recordDaily(date, run.shots.length);
   }
 
   /** Dates of the daily challenges won, "2026-12-25"... */
@@ -292,6 +328,7 @@ export class SaveStore {
       solved: Array.isArray(o.solved) ? strs(o.solved) : Object.keys(rec<number>(o.stars, (n) => isNum(n) && (n as number) > 0)),
       clean: strs(o.clean),
       dailies: rec(o.dailies, (n) => isNum(n) && (n as number) > 0),
+      dailyRun: cleanDailyRun(o.dailyRun),
       settings,
       custom,
     };
@@ -315,4 +352,15 @@ export function starsFor(shotsUsed: number, par: number): number {
   if (shotsUsed <= par) return 3;
   if (shotsUsed <= par + 1) return 2;
   return 1;
+}
+
+/** A daily run read from an imported file, or nothing if it is not one. */
+function cleanDailyRun(v: unknown): DailyRun | undefined {
+  if (!v || typeof v !== 'object') return undefined;
+  const r = v as Partial<DailyRun>;
+  if (typeof r.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(r.date) || !Array.isArray(r.shots)) return undefined;
+  const shots = r.shots
+    .filter((s): s is DailyShot => !!s && typeof s.formula === 'string' && Array.isArray(s.hits))
+    .map((s) => ({ formula: s.formula, hits: s.hits.filter((e) => Number.isInteger(e?.index)).map((e) => ({ index: e.index, bull: !!e.bull })) }));
+  return { date: r.date, shots, won: !!r.won };
 }

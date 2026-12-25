@@ -10,6 +10,7 @@ import { FAMILIES, familiesOf } from '../game/notebook';
 import { endMessage, pointAt, simulateShot, type ShotEvent, type ShotResult } from '../game/simulate';
 import type { Level, LevelGeometry } from '../game/types';
 import { dailyShareText } from '../game/share';
+import { formatWait, msToNextDaily } from '../game/daily';
 import { achName, runAchievements, unlockEarned, type Achievement } from '../game/achievements';
 import { afterShot, bossCentre, bossStart, bossWillMove, stageGeometry, totalTargets, type BossState, type BossStep } from '../game/boss';
 import { Camera } from '../render/camera';
@@ -45,6 +46,9 @@ export interface Ghost {
   formula: string;
 }
 
+/** A formula with its parameter values, as one line. */
+const desc0 = (desc: string, src: string) => (desc ? `${src}   (${desc})` : src);
+
 export interface PlayOptions {
   onExit: () => void;
   onNext?: () => void;
@@ -56,6 +60,11 @@ export interface PlayOptions {
   golf?: boolean;
   /** Help shown so far on this level, kept when it restarts. */
   help?: Help;
+  /**
+   * Daily challenge: the one official run of the day (every shot is saved and
+   * counts, no restart), or practice once it is won (nothing is saved or shared).
+   */
+  daily?: 'official' | 'practice';
 }
 
 /** What the player saw before clearing a level: nothing, hints, or the solution. */
@@ -217,6 +226,29 @@ export class PlayScreen implements Screen {
     this.history = opts.history ?? [];
     this.geo = stageGeometry(level, this.bossSt);
     this.view = new ViewControl(this.cam, app.canvas);
+    if (opts.daily === 'official') this.resumeDaily();
+  }
+
+  private get dailyDate(): string {
+    return this.level.id.slice('daily-'.length);
+  }
+
+  /** Coming back to today's official run: the shots already fired still count. */
+  private resumeDaily(): void {
+    const run = this.app.save.dailyRun(this.dailyDate);
+    if (!run) return;
+    for (const s of run.shots) {
+      const r = parseFormula(s.formula);
+      const res = r.ok ? simulateShot(r.formula.fn, this.geo, { destroyed: this.destroyed }) : null;
+      if (res?.ok) this.ghosts.push({ result: res, formula: s.formula });
+      for (const e of s.hits) {
+        this.destroyed.add(e.index);
+        this.visDestroyed.add(e.index);
+      }
+      this.shotsUsed++;
+      if (this.history[this.history.length - 1] !== s.formula) this.history.push(s.formula);
+    }
+    while (this.ghosts.length > MAX_GHOSTS) this.ghosts.shift();
   }
 
   // ───────────── Interface ─────────────
@@ -254,14 +286,18 @@ export class PlayScreen implements Screen {
         h(
           'div',
           { class: 'lvl' },
-          h('div', { class: 'lvl-label' }, this.opts.isTest ? tr('Level test') : `${this.opts.golf ? `${tr('Golf')} - ` : ''}${levelLabel(this.level)}`),
+          h(
+            'div',
+            { class: 'lvl-label' },
+            this.opts.isTest ? tr('Level test') : `${this.opts.golf ? `${tr('Golf')} - ` : ''}${levelLabel(this.level)}${this.opts.daily === 'practice' ? ` - ${tr('Practice')}` : ''}`,
+          ),
           h('div', { class: 'lvl-name' }, this.level.name),
         ),
         h('div', { class: 'spacer' }),
         this.targetsEl,
         this.tracesBtn,
         this.shotsEl,
-        h('button', { class: 'icon-btn', title: tr('Restart'), onclick: () => this.restart() }, '↺'),
+        this.opts.daily === 'official' ? null : h('button', { class: 'icon-btn', title: tr('Restart'), onclick: () => this.restart() }, '↺'),
       ),
       this.toastEl,
       h(
@@ -297,6 +333,8 @@ export class PlayScreen implements Screen {
     this.app.ui.append(this.root);
     this.briefBody.append(h('p', { class: 'intro' }, this.level.intro || tr('Hit every target.')));
     if (this.level.noHelp) this.briefBody.append(h('p', { class: 'muted no-help' }, tr('No hints and no solution: every day, it is up to you.')));
+    if (this.opts.daily === 'official') this.briefBody.append(h('p', { class: 'muted no-help' }, tr('One try a day: every shot counts, even if you leave and come back.')));
+    if (this.opts.daily === 'practice') this.briefBody.append(h('p', { class: 'muted no-help' }, tr('Practice: this run is not counted, and cannot be shared.')));
     this.nextEl = h('p', { class: 'next-move hidden' });
     this.briefBody.append(this.nextEl);
     this.refreshHud();
@@ -518,6 +556,11 @@ export class PlayScreen implements Screen {
     }
     const src = this.input.value.trim();
     if (this.history[this.history.length - 1] !== src) this.history.push(src);
+    // saved before it lands: leaving during the flight does not cancel a shot
+    if (this.opts.daily === 'official') {
+      const hits = r.events.filter((ev) => ev.kind === 'target').map((ev) => ({ index: ev.index, bull: (ev.precision ?? 1) < BULLSEYE }));
+      this.app.save.addDailyShot(this.dailyDate, { formula: desc0(this.params.describe(), src), hits });
+    }
     r.destroyed.forEach((i) => this.destroyed.add(i));
     this.miss = null;
     const pendingMiss = this.computeMiss(r);
@@ -785,7 +828,9 @@ export class PlayScreen implements Screen {
     this.state = 'over';
     const golf = !!this.opts.golf;
     const stars = golf ? 0 : starsFor(this.shotsUsed, this.level.par);
-    const record = this.opts.isTest || golf ? false : this.app.save.recordStars(this.level.id, stars);
+    const practice = this.opts.daily === 'practice';
+    if (this.opts.daily === 'official') this.app.save.finishDaily(this.dailyDate);
+    const record = this.opts.isTest || golf || practice ? false : this.app.save.recordStars(this.level.id, stars);
     const gpar = golfPar(this.level.solution);
     // an Arcade win also counts in Golf, so a short run need not be replayed there
     // with the solution shown, the level opens the next one but earns no medal or golf score
@@ -805,7 +850,7 @@ export class PlayScreen implements Screen {
     if (this.opts.onNext) {
       buttons.push(h('button', { class: 'btn primary', onclick: () => this.opts.onNext!() }, tr('Next level')));
     }
-    buttons.push(h('button', { class: 'btn', onclick: () => this.restart() }, tr('Play again')));
+    if (this.opts.daily !== 'official') buttons.push(h('button', { class: 'btn', onclick: () => this.restart() }, tr('Play again')));
     const copyBtn = h(
       'button',
       {
@@ -821,8 +866,9 @@ export class PlayScreen implements Screen {
       },
       tr('Copy formulas'),
     );
-    const daily = this.level.id.startsWith('daily-') && !this.opts.isTest;
-    const shareBtn = daily
+    // only the official run is shared, as it was played
+    const official = this.app.save.dailyRun(this.dailyDate);
+    const shareBtn = this.opts.daily === 'official' && official
       ? h(
           'button',
           {
@@ -833,9 +879,7 @@ export class PlayScreen implements Screen {
                 date: this.level.id.slice('daily-'.length),
                 par: this.level.par,
                 targetXs: this.level.targets.map((tg) => tg.x),
-                shots: this.run.map((e) => ({
-                  hits: e.r.events.filter((ev) => ev.kind === 'target').map((ev) => ({ index: ev.index, bull: (ev.precision ?? 1) < BULLSEYE })),
-                })),
+                shots: official.shots,
               });
               void navigator.clipboard?.writeText(text).then(
                 () => (shareBtn!.textContent = tr('Copied!')),
@@ -857,7 +901,7 @@ export class PlayScreen implements Screen {
       h(
         'button',
         { class: 'btn ghost', onclick: () => this.opts.onExit() },
-        this.opts.isTest ? tr('Back to editor') : this.level.id.startsWith('daily-') ? tr('Menu') : tr('Levels'),
+        this.opts.isTest ? tr('Back to editor') : this.opts.daily === 'practice' ? tr('Daily challenge') : this.level.id.startsWith('daily-') ? tr('Menu') : tr('Levels'),
       ),
     );
     this.showOverlay(
@@ -874,6 +918,7 @@ export class PlayScreen implements Screen {
         recap,
         notes.length ? h('p', { class: 'note-new' }, tr('New in your notebook: {list}', { list: notes.join(', ') })) : null,
         fresh.length ? h('p', { class: 'ach-new' }, tr('Achievement unlocked: {list}', { list: fresh.map(achName).join(', ') })) : null,
+        this.opts.daily === 'official' ? h('p', { class: 'muted' }, tr('Next challenge in {time}', { time: formatWait(msToNextDaily(new Date())) })) : null,
         this.help === 'solution' && !this.opts.isTest
           ? h('p', { class: 'muted help-note' }, tr('Solution shown: the next level is open, but this clear earns no medal, golf score or achievement. Replay it on your own to earn them.'))
           : null,
@@ -900,7 +945,8 @@ export class PlayScreen implements Screen {
     const id = this.level.id;
     const golf = !!this.opts.golf;
     if (!this.opts.isTest && !golf) save.recordClear(id, this.help);
-    if (!this.opts.isTest && id.startsWith('daily-')) save.recordDaily(id.slice('daily-'.length), this.shotsUsed);
+    // practice runs of the daily earn nothing
+    if (this.opts.daily === 'practice') return [];
     const formulas = this.run.map((e) => e.formula);
     if (this.help === 'solution' && !this.opts.isTest) return unlockEarned(save);
     return unlockEarned(
@@ -912,6 +958,7 @@ export class PlayScreen implements Screen {
         custom: id.startsWith('custom-'),
         boss: !!this.level.boss,
         formulas,
+        shots: this.shotsUsed,
         families: formulas.map((f) => {
           const r = parseFormula(f);
           return r.ok ? familiesOf(r.formula.node) : [];
@@ -1050,6 +1097,8 @@ export class PlayScreen implements Screen {
   }
 
   private restart(): void {
+    // the official daily run has no second try
+    if (this.opts.daily === 'official') return;
     this.app.go(new PlayScreen(this.app, this.level, { ...this.opts, ghosts: this.ghosts, history: this.history, help: this.help }));
   }
 

@@ -126,6 +126,21 @@ export function dailyId(date: Date): string {
   return `daily-${y}-${m}-${d}`;
 }
 
+/** Time left before the next challenge, at local midnight. */
+export function msToNextDaily(now: Date): number {
+  const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  return next.getTime() - now.getTime();
+}
+
+/** "5 h 12 min", "12 min", or "less than a minute". */
+export function formatWait(ms: number): string {
+  const min = Math.floor(ms / 60000);
+  if (min < 1) return t('less than a minute');
+  const hh = Math.floor(min / 60);
+  const mm = min % 60;
+  return hh ? t('{h} h {m} min', { h: hh, m: mm }) : t('{m} min', { m: mm });
+}
+
 /** Bump when the generator changes, so that a cached day is rebuilt. */
 const DAILY_VERSION = 3;
 const CACHE_KEY = 'asymptote-daily';
@@ -163,7 +178,7 @@ export function dailyLevel(date: Date): Level {
 /** Builds the challenge of the day. Deterministic for a given date. */
 function buildDaily(date: Date): Level {
   const id = dailyId(date);
-  const label = date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  const label = date.toLocaleDateString(getLang() === 'fr' ? 'fr-FR' : 'en-GB', { day: 'numeric', month: 'short' });
   const rand = rng(hash(id));
   for (let attempt = 0; attempt < 50; attempt++) {
     const lv = tryBuild(rand, id, label);

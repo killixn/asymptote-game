@@ -307,6 +307,18 @@ export const FR: Record<string, string> = {
   Delete: 'Supprimer',
 
   // Défi quotidien
+  'A new challenge is ready.': 'Un nouveau défi est prêt.',
+  'Cleared in {n} shot': 'Réussi en {n} tir',
+  'Cleared in {n} shots': 'Réussi en {n} tirs',
+  'One try a day: every shot counts, even if you leave and come back.': 'Un seul essai par jour : chaque tir compte, même si tu quittes et reviens.',
+  '{h} h {m} min': '{h} h {m} min',
+  'less than a minute': "moins d'une minute",
+  '{m} min': '{m} min',
+  'Next challenge in {time}': 'Prochain défi dans {time}',
+  Practice: 'Entraînement',
+  'Practice again': "S'entraîner dessus",
+  'Practice: this run is not counted, and cannot be shared.': "Entraînement : cette partie n'est pas comptée et ne peut pas être partagée.",
+  'Your result is the run you played first. Practice runs are not counted.': "Ton résultat est la première partie jouée. Les parties d'entraînement ne comptent pas.",
   'A new challenge every day. One curve hits every target.': 'Un nouveau défi chaque jour : une seule courbe doit toucher toutes les cibles.',
   'No hints and no solution: every day, it is up to you.': 'Pas d\'indice ni de solution : chaque jour, à toi de jouer.',
 

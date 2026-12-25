@@ -75,3 +75,39 @@ describe('save data', () => {
     expect(s.lessonSeen('slope')).toBe(false);
   });
 });
+
+describe('official daily run', () => {
+  const shot = (hits: number[]) => ({ formula: 'x', hits: hits.map((index) => ({ index, bull: false })) });
+
+  it('keeps every shot until it is won, then nothing more', () => {
+    const s = new SaveStore();
+    s.addDailyShot('2026-12-25', shot([]));
+    s.addDailyShot('2026-12-25', shot([0, 1]));
+    expect(s.dailyRun('2026-12-25')?.shots.length).toBe(2);
+    s.finishDaily('2026-12-25');
+    s.addDailyShot('2026-12-25', shot([0]));
+    expect(s.dailyRun('2026-12-25')).toMatchObject({ won: true, shots: [shot([]), shot([0, 1])] });
+    expect(s.dailyWins()).toEqual(['2026-12-25']);
+  });
+
+  it('starts again on a new day', () => {
+    const s = new SaveStore();
+    s.addDailyShot('2026-12-25', shot([0]));
+    expect(s.dailyRun('2026-12-26')).toBeUndefined();
+    s.addDailyShot('2026-12-26', shot([]));
+    expect(s.dailyRun('2026-12-26')?.shots.length).toBe(1);
+    expect(s.dailyRun('2026-12-25')).toBeUndefined();
+  });
+
+  it('survives a backup, and a broken one is dropped', () => {
+    const s = new SaveStore();
+    s.addDailyShot('2026-12-25', shot([1]));
+    const t = new SaveStore();
+    t.importData(s.exportData());
+    expect(t.dailyRun('2026-12-25')?.shots).toEqual([shot([1])]);
+    const bad = JSON.parse(s.exportData());
+    bad.dailyRun = { date: 'tomorrow', shots: 3 };
+    t.importData(JSON.stringify(bad));
+    expect(t.data.dailyRun).toBeUndefined();
+  });
+});
