@@ -1136,37 +1136,74 @@ kbd {
   line-height: 1.45;
 }
 
-.curve-rows {
+.curve-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
+  margin: 10px 0 8px;
 }
 
-.curve-row {
-  display: grid;
-  grid-template-columns: 12px 1fr auto;
-  gap: 8px;
+.curve-item {
+  display: flex;
   align-items: center;
+  gap: 8px;
+  padding: 5px 6px 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+  cursor: pointer;
+}
+
+.curve-item:hover {
+  border-color: var(--line-strong);
+}
+
+.curve-item.current {
+  border-color: var(--text);
+  background: var(--panel);
+}
+
+.curve-item.invalid .curve-src {
+  color: var(--danger);
+}
+
+.curve-item.hidden-curve .curve-dot,
+.curve-item.hidden-curve .curve-src {
+  opacity: 0.35;
 }
 
 .curve-dot {
-  width: 12px;
-  height: 12px;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
+  flex-shrink: 0;
 }
 
-.row-actions {
+.curve-src {
+  flex: 1;
+  min-width: 0;
+  font: 12px var(--mono);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.curve-actions {
   display: flex;
-  flex-direction: column;
   gap: 3px;
 }
 
-.examples-title {
-  font-size: 12px;
-  color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  margin-top: 8px;
+.sandbox .briefing-body > .btn {
+  width: 100%;
+}
+
+/* training: the curves need the room more than the guides */
+.sandbox .guide-box {
+  max-height: 38%;
+}
+
+.ideas-title {
+  margin: 16px 0 8px;
 }
 
 .examples {
@@ -1545,10 +1582,6 @@ kbd {
   border-radius: 5px;
   background: var(--bg);
   color: var(--text);
-}
-
-.sandbox-panel .params-box {
-  margin: 4px 0;
 }
 
 .aim {

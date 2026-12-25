@@ -67,8 +67,8 @@ interface ActiveShot {
   doneReal: number;
 }
 
-const TOP_H = 64;
-const BOTTOM_H = 150;
+export const TOP_H = 64;
+export const BOTTOM_H = 150;
 
 /** Closest point of a shot's path to (x, y). */
 function closestOnPath(r: ShotResult, x: number, y: number): { d: number; px: number; py: number } {
@@ -103,7 +103,7 @@ interface Floater {
 }
 const TRACE_LABEL: Record<TraceMode, string> = { last3: 'last 3', last1: 'last 1', all: 'all', none: 'hidden' };
 const traceLabel = (m: TraceMode) => tr(TRACE_LABEL[m]);
-const sideWidth = (w: number) => (w < 1150 ? 250 : 310);
+export const sideWidth = (w: number) => (w < 1150 ? 250 : 310);
 
 export class PlayScreen implements Screen {
   private cam = new Camera();

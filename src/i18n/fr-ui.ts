@@ -290,13 +290,21 @@ export const FR: Record<string, string> = {
   'sinh, cosh, tanh: tanh is a smooth S that levels off.': 'sinh, cosh, tanh : tanh est un S en douceur qui se stabilise.',
 
   // Entraînement
-  'Curves are drawn as you type. Press Enter (or the play button) to fire a bullet from the vertical axis: you hear the function, the pitch follows y.':
-    "Les courbes se tracent pendant que tu tapes. Appuie sur Entrée (ou sur lecture) pour tirer depuis l'axe des ordonnées : tu entends la fonction, la note suit y.",
+  'type a function, then Enter to fire': 'tape une fonction, puis Entrée pour tirer',
+  'Curves on the graph': 'Courbes sur le graphe',
+  'Menu (Esc)': 'Menu (Échap)',
+  'Free practice': 'Pratique libre',
+  'Clear the graph': 'Vider le graphe',
+  Curves: 'Courbes',
+  'Each curve is drawn as you type. Fire to watch the bullet follow it and hear it.': 'Chaque courbe se trace pendant que tu tapes. Tire pour voir la balle la suivre et l\'entendre.',
+  'empty curve': 'courbe vide',
+  '{n} / {max} curves': '{n} / {max} courbes',
+  'fire the selected curve': 'tirer la courbe choisie',
+  'back to the menu': 'retour au menu',
+  undefined: 'non définie',
   '+ Add a curve': '+ Ajouter une courbe',
   'Ideas to try': 'Idées à tester',
-  'Quick insert': 'Insertion rapide',
   'Show / hide': 'Afficher / masquer',
-  'Fire (Enter)': 'Tirer (Entrée)',
   Delete: 'Supprimer',
 
   // Défi quotidien
