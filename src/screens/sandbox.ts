@@ -257,8 +257,9 @@ export class SandboxScreen implements Screen {
     if (!c) return;
     c.src = this.input.value;
     c.result = r;
-    const info = aimInfo(r && r.ok ? r.formula.fn : null);
-    this.dial.set(info);
+    const fn = r && r.ok ? r.formula.fn : null;
+    const info = aimInfo(fn);
+    this.dial.set(info, fn);
     this.aimAngle = Number.isFinite(info.angle) ? info.angle : 0;
     this.refreshList();
   }
@@ -410,7 +411,7 @@ export class SandboxScreen implements Screen {
         this.shot = null;
         // back to the curve being edited
         const res = this.current?.result;
-        this.dial.set(aimInfo(res && res.ok ? res.formula.fn : null));
+        this.dial.set(aimInfo(res && res.ok ? res.formula.fn : null), res && res.ok ? res.formula.fn : null);
       }
     }
   }

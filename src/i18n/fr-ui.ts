@@ -413,6 +413,14 @@ export const FR: Record<string, string> = {
   'x of the nearest target': 'x de la cible la plus proche',
   'Height of your last curve at that x': 'Hauteur de ta dernière courbe en ce x',
   'Height of the target': 'Hauteur de la cible',
+  'What your curve does where the bullet flies': 'Ce que fait ta courbe là où vole la balle',
+  'period {p}': 'période {p}',
+  'amplitude {a} · period {p}': 'amplitude {a} · période {p}',
+  'peak ({x}, {y})': 'sommet ({x}, {y})',
+  'low point ({x}, {y})': 'creux ({x}, {y})',
+  '(+{n} more)': '(+{n} autres)',
+  'zeros at x = {list}': 'zéros en x = {list}',
+  'zero at x = {list}': 'zéro en x = {list}',
   'Level, solution and files': 'Niveau, solution et fichiers',
 
   // Raccourcis clavier

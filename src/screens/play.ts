@@ -536,7 +536,7 @@ export class PlayScreen implements Screen {
     // in flight the dial follows the bullet
     if (this.state === 'firing') return;
     if (this.missReading && this.aimKey() === this.lastKey) this.dial.read(this.missReading);
-    else this.dial.set(aimInfo(this.aimFn));
+    else this.dial.set(aimInfo(this.aimFn), this.aimFn);
   }
 
   /** The dial's reading for a missed shot: the curve at the x of the nearest target. */

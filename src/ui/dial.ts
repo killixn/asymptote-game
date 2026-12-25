@@ -4,6 +4,7 @@
 // target, against the target's height.
 
 import type { Fn } from '../math/compile';
+import { curveProps, type CurveProps } from '../game/curve-props';
 import { h } from './dom';
 import { t } from '../i18n';
 
@@ -45,6 +46,20 @@ export type DialReading =
   | { kind: 'flight'; x: number; y: number; slope: number }
   | { kind: 'miss'; x: number; fx: number; target: number; slope: number; hit: boolean };
 
+/** The properties of the typed curve in words: "peak (3, 4)", "period 6.28"... */
+export function describeProps(p: CurveProps | null): string {
+  if (!p) return '';
+  if (p.kind === 'wave')
+    return p.amplitude === null
+      ? t('period {p}', { p: fmt(p.period) })
+      : t('amplitude {a} · period {p}', { a: fmt(p.amplitude), p: fmt(p.period) });
+  if (p.kind === 'extrema')
+    return p.points.map((e) => t(e.max ? 'peak ({x}, {y})' : 'low point ({x}, {y})', { x: fmt(e.x), y: fmt(e.y) })).join(' · ');
+  const list = p.xs.map((x) => fmt(x)).join(', ');
+  const more = p.more ? ` ${t('(+{n} more)', { n: p.more })}` : '';
+  return t(p.xs.length > 1 || p.more ? 'zeros at x = {list}' : 'zero at x = {list}', { list }) + more;
+}
+
 interface Row {
   label: string;
   value: string;
@@ -84,6 +99,9 @@ export class AimDial {
   private vals: HTMLSpanElement[];
   private rowEls: HTMLDivElement[];
   private kindEl: HTMLDivElement;
+  private propEl: HTMLDivElement;
+  /** Properties of the typed curve, shown with the aim reading. */
+  private props = '';
   private size = 92;
   /** Displayed angle, eased towards the target for a smooth needle. */
   private shown = 0;
@@ -96,13 +114,15 @@ export class AimDial {
     this.vals = [0, 1, 2].map(() => h('span', { class: 'readout-val' }, '-'));
     this.rowEls = [0, 1, 2].map((i) => h('div', { class: 'readout' }, this.labels[i], this.vals[i]));
     this.kindEl = h('div', { class: 'readout-kind' });
-    this.el = h('div', { class: 'dial-box' }, this.canvas, h('div', { class: 'readouts' }, this.kindEl, ...this.rowEls));
+    this.propEl = h('div', { class: 'readout-prop', title: t('What your curve does where the bullet flies') });
+    this.el = h('div', { class: 'dial-box' }, this.canvas, h('div', { class: 'readouts' }, this.kindEl, ...this.rowEls, this.propEl));
     this.lineEl = h('div', { class: 'dial-line' });
     this.set({ start: NaN, slope: NaN, angle: NaN });
   }
 
-  /** The formula being typed (the usual reading). */
-  set(info: AimInfo): void {
+  /** The formula being typed (the usual reading), with the properties of its curve. */
+  set(info: AimInfo, fn?: ((x: number) => number) | null): void {
+    if (fn !== undefined) this.props = fn ? describeProps(curveProps(fn)) : '';
     this.read({ kind: 'aim', info });
   }
 
@@ -110,7 +130,8 @@ export class AimDial {
     const list = rows(r);
     const kind = r.kind === 'aim' ? t('Aim') : r.kind === 'flight' ? t('In flight') : t('Last shot');
     // in flight this runs every frame: touch the page only when a figure changes
-    const key = r.kind + list.map((x) => x.label + x.value + (x.bad ? '!' : '')).join('|');
+    const props = r.kind === 'aim' ? this.props : '';
+    const key = r.kind + props + list.map((x) => x.label + x.value + (x.bad ? '!' : '')).join('|');
     this.target = r.kind === 'aim' ? r.info.angle : Math.atan(r.slope);
     if (key === this.key) return;
     this.key = key;
@@ -123,13 +144,19 @@ export class AimDial {
     });
     this.el.classList.toggle('invalid', r.kind === 'aim' && !Number.isFinite(r.info.start));
     this.el.dataset.kind = r.kind;
+    this.propEl.textContent = props;
+    this.propEl.classList.toggle('hidden', !props);
+    // the phone line is short: the angle gives way to the properties (f'(0) says the same)
+    const short = r.kind === 'aim' && props ? list.slice(1) : list;
     this.lineEl.replaceChildren(
       h('span', { class: 'dial-kind' }, kind),
-      ...list.flatMap((row) => [
+      ...short.flatMap((row) => [
         h('span', { class: 'dial-sep' }, ' · '),
         h('span', { class: 'dial-lbl' }, `${row.label} `),
         h('b', { class: row.bad ? 'bad' : '' }, row.value),
       ]),
+      props ? h('span', { class: 'dial-sep' }, ' · ') : '',
+      props ? h('span', { class: 'dial-prop' }, props) : '',
     );
     this.lineEl.dataset.kind = r.kind;
   }

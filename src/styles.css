@@ -722,6 +722,20 @@ kbd {
   color: #8a6d00;
 }
 
+/* what the typed curve does: its peak, its period... */
+.readout-prop {
+  max-width: 190px;
+  font: 11px var(--mono);
+  color: var(--accent);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dial-prop {
+  color: var(--accent);
+}
+
 .dial-box[data-kind='flight'] .readout-kind {
   color: var(--accent);
 }
