@@ -1,6 +1,8 @@
 // Réglages globaux du jeu. Le joueur est toujours en (0, 0).
 
 export const GAME_TITLE = 'Asymptote';
+/** Public address of the game, for the links that players share. */
+export const SITE_URL = 'https://asymptote-game.pages.dev/';
 export const AUTHOR_URL = 'https://github.com/killixn';
 export const REPO_URL = 'https://github.com/killixn/asymptote-game';
 export const VERSION = __APP_VERSION__;

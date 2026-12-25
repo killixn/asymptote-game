@@ -7,9 +7,19 @@ import 'katex/dist/katex.min.css';
 import './styles.css';
 
 import { App } from './app';
+import { playDaily } from './screens/levelselect';
 import { MenuScreen } from './screens/menu';
 
 const canvas = document.getElementById('game') as HTMLCanvasElement;
 const ui = document.getElementById('ui') as HTMLElement;
 const app = new App(canvas, ui);
 app.go(new MenuScreen(app));
+
+// Links that players share open their target directly; the hash is then
+// cleared, so that reloading the page comes back to the menu.
+const link = location.hash.slice(1);
+if (link) {
+  history.replaceState(null, '', location.pathname + location.search);
+  // the daily level takes a moment to build: let the menu show first
+  if (link === 'daily') setTimeout(() => playDaily(app), 50);
+}

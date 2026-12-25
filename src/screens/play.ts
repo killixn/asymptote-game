@@ -9,6 +9,7 @@ import { golfChars, golfPar, starsFor, type TraceMode } from '../game/progress';
 import { FAMILIES, familiesOf } from '../game/notebook';
 import { endMessage, pointAt, simulateShot, type ShotEvent, type ShotResult } from '../game/simulate';
 import type { Level, LevelGeometry } from '../game/types';
+import { dailyShareText } from '../game/share';
 import { afterShot, bossCentre, bossStart, bossWillMove, stageGeometry, totalTargets, type BossState, type BossStep } from '../game/boss';
 import { Camera } from '../render/camera';
 import {
@@ -797,9 +798,35 @@ export class PlayScreen implements Screen {
       },
       tr('Copy formulas'),
     );
+    const daily = this.level.id.startsWith('daily-') && !this.opts.isTest;
+    const shareBtn = daily
+      ? h(
+          'button',
+          {
+            class: 'btn small primary',
+            title: tr('Copy a summary of your run, without the formulas'),
+            onclick: () => {
+              const text = dailyShareText({
+                date: this.level.id.slice('daily-'.length),
+                par: this.level.par,
+                targetXs: this.level.targets.map((tg) => tg.x),
+                shots: this.run.map((e) => ({
+                  hits: e.r.events.filter((ev) => ev.kind === 'target').map((ev) => ({ index: ev.index, bull: (ev.precision ?? 1) < BULLSEYE })),
+                })),
+              });
+              void navigator.clipboard?.writeText(text).then(
+                () => (shareBtn!.textContent = tr('Copied!')),
+                () => (shareBtn!.textContent = tr('Copy failed')),
+              );
+            },
+          },
+          tr('Share result'),
+        )
+      : null;
     const extras = h(
       'div',
       { class: 'row small-row' },
+      shareBtn,
       h('button', { class: 'btn small', onclick: () => this.startReplay() }, tr('Watch replay')),
       copyBtn,
     );
