@@ -154,6 +154,7 @@ export class SandboxScreen implements Screen {
         'footer',
         { class: 'console' },
         this.dial.el,
+        this.dial.lineEl,
         h('div', { class: 'aim' }, this.input.el, h('button', { class: 'btn primary fire', onclick: () => this.fire() }, t('Fire'), h('kbd', null, t('Enter')))),
         (this.keypad = new Keypad(
           () => this.input,
@@ -387,6 +388,10 @@ export class SandboxScreen implements Screen {
     if (!shot.done) {
       shot.s = Math.min((el - r.railTime) * BULLET_SPEED, r.end.s);
       const p = pointAt(r, shot.s);
+      const a = pointAt(r, Math.max(0, shot.s - 0.04));
+      const b = pointAt(r, Math.min(r.end.s, shot.s + 0.04));
+      const dx = b.x - a.x;
+      this.dial.read({ kind: 'flight', x: p.x, y: p.y, slope: Math.abs(dx) > 1e-9 ? (b.y - a.y) / dx : Math.sign(b.y - a.y) * Infinity });
       this.app.audio.toneSet(p.y, p.x);
       if (Math.random() < 0.6) this.particles.spark(p.x, p.y, shot.rgb);
       if (shot.s >= r.end.s) {
@@ -403,6 +408,9 @@ export class SandboxScreen implements Screen {
       if (shot.doneReal > 0.6) {
         this.lastShot = shot;
         this.shot = null;
+        // back to the curve being edited
+        const res = this.current?.result;
+        this.dial.set(aimInfo(res && res.ok ? res.formula.fn : null));
       }
     }
   }

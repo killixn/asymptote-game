@@ -1,5 +1,7 @@
-// Aiming dial: a small round gauge that shows the starting angle of the curve,
-// with readouts for f(0) and the slope f'(0). Updated live while typing.
+// Aiming dial: a small round gauge with three readouts. While typing it shows
+// where and how steeply the shot will start; in flight the needle follows the
+// slope under the bullet; after a miss it reads the last curve at the nearest
+// target, against the target's height.
 
 import type { Fn } from '../math/compile';
 import { h } from './dom';
@@ -29,44 +31,107 @@ const fmt = (v: number, digits = 2) => {
   return (Object.is(r, -0) ? 0 : r).toString();
 };
 
+const deg = (a: number) => (Number.isFinite(a) ? `${fmt((a * 180) / Math.PI, 1)} deg` : '-');
+
+/**
+ * What the dial reads:
+ * - aim: the formula being typed, where and how steeply the shot starts;
+ * - flight: the bullet itself, its x, its height f(x) and the slope f'(x);
+ * - miss: after a shot that missed, the curve at the x of the nearest target
+ *   against the target's height (what to correct, not how).
+ */
+export type DialReading =
+  | { kind: 'aim'; info: AimInfo }
+  | { kind: 'flight'; x: number; y: number; slope: number }
+  | { kind: 'miss'; x: number; fx: number; target: number; slope: number; hit: boolean };
+
+interface Row {
+  label: string;
+  value: string;
+  title: string;
+  bad?: boolean;
+}
+
+function rows(r: DialReading): Row[] {
+  switch (r.kind) {
+    case 'aim':
+      return [
+        { label: t('angle'), value: deg(r.info.angle), title: t('Starting angle of the shot') },
+        { label: 'f(0)', value: fmt(r.info.start), title: t('Height the cannon fires from') },
+        { label: "f'(0)", value: fmt(r.info.slope), title: t('Slope at the start') },
+      ];
+    case 'flight':
+      return [
+        { label: 'x', value: fmt(r.x, 1), title: t('Where the bullet is') },
+        { label: 'f(x)', value: fmt(r.y), title: t('Height of the bullet') },
+        { label: "f'(x)", value: fmt(r.slope), title: t('Slope of the curve under the bullet: the needle') },
+      ];
+    case 'miss':
+      return [
+        { label: 'x', value: fmt(r.x), title: t('x of the nearest target') },
+        { label: `f(${fmt(r.x)})`, value: fmt(r.fx), title: t('Height of your last curve at that x'), bad: !r.hit },
+        { label: t('target'), value: fmt(r.target), title: t('Height of the target') },
+      ];
+  }
+}
+
 export class AimDial {
   readonly el: HTMLDivElement;
+  /** One-line version for phones, where the round dial does not fit. */
+  readonly lineEl: HTMLDivElement;
   private canvas: HTMLCanvasElement;
-  private angleEl: HTMLSpanElement;
-  private startEl: HTMLSpanElement;
-  private slopeEl: HTMLSpanElement;
+  private labels: HTMLSpanElement[];
+  private vals: HTMLSpanElement[];
+  private rowEls: HTMLDivElement[];
+  private kindEl: HTMLDivElement;
   private size = 92;
   /** Displayed angle, eased towards the target for a smooth needle. */
   private shown = 0;
   private target: number = NaN;
+  private key = '';
 
   constructor() {
     this.canvas = h('canvas', { class: 'dial-canvas' });
-    this.angleEl = h('span', { class: 'readout-val' }, '-');
-    this.startEl = h('span', { class: 'readout-val' }, '-');
-    this.slopeEl = h('span', { class: 'readout-val' }, '-');
-    const row = (label: string, val: HTMLElement, title: string) =>
-      h('div', { class: 'readout', title }, h('span', { class: 'readout-label' }, label), val);
-    this.el = h(
-      'div',
-      { class: 'dial-box' },
-      this.canvas,
-      h(
-        'div',
-        { class: 'readouts' },
-        row(t('angle'), this.angleEl, t('Starting angle of the shot')),
-        row('f(0)', this.startEl, t('Height the cannon fires from')),
-        row("f'(0)", this.slopeEl, t('Slope at the start')),
-      ),
-    );
+    this.labels = [0, 1, 2].map(() => h('span', { class: 'readout-label' }));
+    this.vals = [0, 1, 2].map(() => h('span', { class: 'readout-val' }, '-'));
+    this.rowEls = [0, 1, 2].map((i) => h('div', { class: 'readout' }, this.labels[i], this.vals[i]));
+    this.kindEl = h('div', { class: 'readout-kind' });
+    this.el = h('div', { class: 'dial-box' }, this.canvas, h('div', { class: 'readouts' }, this.kindEl, ...this.rowEls));
+    this.lineEl = h('div', { class: 'dial-line' });
+    this.set({ start: NaN, slope: NaN, angle: NaN });
   }
 
+  /** The formula being typed (the usual reading). */
   set(info: AimInfo): void {
-    this.target = info.angle;
-    this.angleEl.textContent = Number.isFinite(info.angle) ? `${fmt((info.angle * 180) / Math.PI, 1)} deg` : '-';
-    this.startEl.textContent = fmt(info.start);
-    this.slopeEl.textContent = fmt(info.slope);
-    this.el.classList.toggle('invalid', !Number.isFinite(info.start));
+    this.read({ kind: 'aim', info });
+  }
+
+  read(r: DialReading): void {
+    const list = rows(r);
+    const kind = r.kind === 'aim' ? t('Aim') : r.kind === 'flight' ? t('In flight') : t('Last shot');
+    // in flight this runs every frame: touch the page only when a figure changes
+    const key = r.kind + list.map((x) => x.label + x.value + (x.bad ? '!' : '')).join('|');
+    this.target = r.kind === 'aim' ? r.info.angle : Math.atan(r.slope);
+    if (key === this.key) return;
+    this.key = key;
+    this.kindEl.textContent = kind;
+    list.forEach((row, i) => {
+      this.labels[i].textContent = row.label;
+      this.vals[i].textContent = row.value;
+      this.rowEls[i].title = row.title;
+      this.vals[i].classList.toggle('bad', !!row.bad);
+    });
+    this.el.classList.toggle('invalid', r.kind === 'aim' && !Number.isFinite(r.info.start));
+    this.el.dataset.kind = r.kind;
+    this.lineEl.replaceChildren(
+      h('span', { class: 'dial-kind' }, kind),
+      ...list.flatMap((row) => [
+        h('span', { class: 'dial-sep' }, ' · '),
+        h('span', { class: 'dial-lbl' }, `${row.label} `),
+        h('b', { class: row.bad ? 'bad' : '' }, row.value),
+      ]),
+    );
+    this.lineEl.dataset.kind = r.kind;
   }
 
   draw(dt: number): void {

@@ -403,6 +403,16 @@ export const FR: Record<string, string> = {
   "The phone's keyboard, for letters": 'Le clavier du téléphone, pour les lettres',
   'More functions': 'Plus de fonctions',
   Digits: 'Chiffres',
+  // Cadran de visée
+  Aim: 'Visée',
+  'In flight': 'En vol',
+  'Last shot': 'Dernier tir',
+  'Where the bullet is': 'Où est la balle',
+  'Height of the bullet': 'Hauteur de la balle',
+  'Slope of the curve under the bullet: the needle': "Pente de la courbe sous la balle : c'est l'aiguille",
+  'x of the nearest target': 'x de la cible la plus proche',
+  'Height of your last curve at that x': 'Hauteur de ta dernière courbe en ce x',
+  'Height of the target': 'Hauteur de la cible',
   'Level, solution and files': 'Niveau, solution et fichiers',
 
   // Raccourcis clavier

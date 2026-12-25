@@ -45,6 +45,7 @@ You don't aim with an angle or a power bar. You aim with the shape of the curve:
   | 6. Combinations | `f + g`, `f × g`, `max(0, f)`, wave packets |
 
 - **Bosses**: they never move while your bullet is in the air. Between shots they move to a position shown in dashed lines, change the arena at each phase, and regrow their weak points unless a single shot hits them all.
+- **Aiming dial**: while you type it shows where and how steeply the shot will start; in flight its needle follows the slope under the bullet, with x, f(x) and f'(x); after a miss it reads your curve at the x of the nearest target against the target's height, until you change the formula. On a phone it becomes one line above the formula.
 - **Guides and hints**: an interactive guide with sliders for each new idea, and three hints per level that guide your reasoning (which shape, which method, which numbers to read off the grid) before the answer is offered.
 - **Golf**: clear a level with as few characters as possible. Your Arcade formulas count too.
 - **Daily challenge**: a new generated level every day, the same for everyone, with no hints and no solution. One try a day, as in the daily word games: every shot counts, even after leaving, and there is no restart. Once cleared, the challenge opens on your result, ready to share as a short text without the formulas, with the time left before the next one; it can be practised again, but practice runs are not counted or shared. The home screen shows under its button whether today's challenge is to play, in progress or done.

@@ -710,8 +710,26 @@ kbd {
 .readouts {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  min-width: 108px;
+  gap: 5px;
+  min-width: 124px;
+}
+
+/* what the dial reads: aim, in flight, last shot */
+.readout-kind {
+  font: 600 10px var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #8a6d00;
+}
+
+.dial-box[data-kind='flight'] .readout-kind {
+  color: var(--accent);
+}
+
+.dial-box[data-kind='miss'] .readout-kind,
+.readout-val.bad,
+.dial-line b.bad {
+  color: var(--danger);
 }
 
 .readout {
@@ -3142,4 +3160,39 @@ kbd {
 .btn-sub {
   text-align: center;
   line-height: 1.3;
+}
+
+/* the dial on a phone: one line above the formula */
+.dial-line {
+  display: none;
+}
+
+.play.compact .dial-line {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font: 12px var(--mono);
+  color: var(--muted);
+  padding: 0 2px;
+}
+
+.dial-line b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.dial-kind {
+  font: 600 10px var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #8a6d00;
+}
+
+.dial-line[data-kind='flight'] .dial-kind {
+  color: var(--accent);
+}
+
+.dial-line[data-kind='miss'] .dial-kind {
+  color: var(--danger);
 }

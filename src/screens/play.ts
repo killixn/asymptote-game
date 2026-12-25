@@ -32,7 +32,7 @@ import {
 } from '../render/draw';
 import { Particles } from '../render/particles';
 import { h, starsHtml } from '../ui/dom';
-import { aimInfo, AimDial } from '../ui/dial';
+import { aimInfo, AimDial, type DialReading } from '../ui/dial';
 import { FormulaInput, renderLatex } from '../ui/formula-input';
 import { Keypad } from '../ui/keypad';
 import { isCompact, layoutPlay, panelChevron, setPanelOpen } from '../ui/layout';
@@ -218,6 +218,11 @@ export class PlayScreen implements Screen {
     if (isCompact(this.root)) setPanelOpen(this.root, false);
   };
   private keypad!: Keypad;
+  /** The last shot's curve and formula, for the dial's reading after a miss. */
+  private lastFn: ((x: number) => number) | null = null;
+  private lastKey = '';
+  private missReading: DialReading | null = null;
+  private aimFn: ((x: number) => number) | null = null;
 
   constructor(
     private app: App,
@@ -330,6 +335,7 @@ export class PlayScreen implements Screen {
         'footer',
         { class: 'console' },
         this.dial.el,
+        this.dial.lineEl,
         h(
           'div',
           { class: 'aim' },
@@ -514,9 +520,33 @@ export class PlayScreen implements Screen {
 
   private onAimChange(fn: ((x: number) => number) | null): void {
     const info = aimInfo(fn);
-    this.dial.set(info);
+    this.aimFn = fn;
+    this.refreshDial();
     this.aimAngle = Number.isFinite(info.angle) ? info.angle : 0;
     this.aimStart = info.start;
+  }
+
+  /** The formula of the field with its parameters: tells whether it is still the last shot. */
+  private aimKey(): string {
+    return `${this.input.value.trim()}|${this.params.describe()}`;
+  }
+
+  /** After a miss, the dial reads the last curve until the formula is changed. */
+  private refreshDial(): void {
+    // in flight the dial follows the bullet
+    if (this.state === 'firing') return;
+    if (this.missReading && this.aimKey() === this.lastKey) this.dial.read(this.missReading);
+    else this.dial.set(aimInfo(this.aimFn));
+  }
+
+  /** The dial's reading for a missed shot: the curve at the x of the nearest target. */
+  private readMiss(): DialReading | null {
+    const m = this.miss;
+    const fn = this.lastFn;
+    if (!m || !fn) return null;
+    const fx = fn(m.tx);
+    const e = 1e-4;
+    return { kind: 'miss', x: m.tx, fx, target: m.ty, slope: (fn(m.tx + e) - fn(m.tx - e)) / (2 * e), hit: false };
   }
 
   /** Three hints that guide the reasoning, then the solution. */
@@ -596,6 +626,9 @@ export class PlayScreen implements Screen {
     }
     r.destroyed.forEach((i) => this.destroyed.add(i));
     this.miss = null;
+    this.lastFn = res.formula.fn;
+    this.lastKey = this.aimKey();
+    this.missReading = null;
     const pendingMiss = this.computeMiss(r);
     const desc = this.params.describe();
     this.run.push({
@@ -802,6 +835,8 @@ export class PlayScreen implements Screen {
     }
     this.bossNews = '';
     this.state = 'aim';
+    this.missReading = this.readMiss();
+    this.refreshDial();
     this.input.setDisabled(false);
     this.input.focus();
     this.input.input.select();
@@ -844,6 +879,11 @@ export class PlayScreen implements Screen {
       shot.s = Math.min((el - r.railTime) * BULLET_SPEED, r.end.s);
       while (shot.ev < r.events.length && r.events[shot.ev].s <= shot.s) this.handleEvent(r.events[shot.ev++]);
       const p = pointAt(r, shot.s);
+      // the dial follows the bullet: its x, its height and the slope under it
+      const a = pointAt(r, Math.max(0, shot.s - 0.04));
+      const b = pointAt(r, Math.min(r.end.s, shot.s + 0.04));
+      const dx = b.x - a.x;
+      this.dial.read({ kind: 'flight', x: p.x, y: p.y, slope: Math.abs(dx) > 1e-9 ? (b.y - a.y) / dx : Math.sign(b.y - a.y) * Infinity });
       this.app.audio.toneSet(p.y, p.x);
       if (shot.s >= r.end.s) {
         shot.done = true;
